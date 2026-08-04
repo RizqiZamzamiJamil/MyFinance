@@ -1,0 +1,4 @@
+# Dependency dan file hasil build yang tidak perlu dirapikan oleh Prettier.
+dist
+node_modules
+package-lock.json

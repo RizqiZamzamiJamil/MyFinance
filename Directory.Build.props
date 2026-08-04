@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <!-- Aturan compiler yang dipakai bersama oleh Domain, Infrastructure, dan Desktop. -->
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+</Project>

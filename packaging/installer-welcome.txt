@@ -1,0 +1,3 @@
+Selamat datang di instalasi RizamFinance.
+
+RizamFinance membantu Anda mencatat saldo, pemasukan, pengeluaran, jenis transaksi, target saldo aman, dan ringkasan statistik keuangan Anda.

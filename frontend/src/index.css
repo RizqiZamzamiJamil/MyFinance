@@ -1,0 +1,119 @@
+/* Style global untuk tema gelap, font Poppins, warna aplikasi, dan aksesibilitas. */
+@import 'tailwindcss';
+
+/* Token yang dipakai Tailwind untuk warna, font, dan lapisan background aplikasi. */
+@theme {
+  --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+
+  --color-primary: #16d8f2;
+  --color-secondary: #027dfd;
+  --color-success: #059669eb;
+  --color-danger: #ef4444eb;
+  --color-warning: #f59e0b;
+
+  --color-app: #000000;
+  --color-sidebar: #0c121b;
+  --color-surface: #111923;
+  --color-surface-raised: #16202c;
+  --color-surface-muted: #0e151f;
+  --color-line: #263343;
+  --color-copy: #f4f7fb;
+  --color-muted: #93a4b8;
+  --color-subtle: #64748b;
+}
+
+:root {
+  font-family: var(--font-sans);
+  color: var(--color-copy);
+  background: var(--color-app);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  color-scheme: dark;
+  --header-height: 4.5rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+  background: var(--color-app);
+}
+
+body {
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+  overflow-x: hidden;
+  background: var(--color-app);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button:not(:disabled),
+select:not(:disabled) {
+  cursor: pointer;
+}
+
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
+::selection {
+  color: #031116;
+  background: var(--color-primary);
+}
+
+/* Tampilkan outline saat komponen dipilih menggunakan keyboard. */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+dialog::backdrop {
+  background: rgb(3 7 12 / 78%);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-app);
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid var(--color-app);
+  border-radius: 999px;
+  background: var(--color-line);
+}
+
+@media (max-width: 767px) {
+  :root {
+    --header-height: 4rem;
+  }
+}
+
+/* Matikan animasi untuk pengguna yang mengaktifkan reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

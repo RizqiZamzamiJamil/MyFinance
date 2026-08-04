@@ -1,0 +1,27 @@
+# Mencegah dependency, output build, database lokal, dan file editor masuk Git.
+# .NET
+**/bin/
+**/obj/
+*.user
+*.suo
+TestResults/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.log
+
+# Local application data and packaging output
+*.db
+*.db-shm
+*.db-wal
+artifacts/
+Releases/
+
+# Editors and operating systems
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

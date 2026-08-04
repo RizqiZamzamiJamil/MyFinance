@@ -41,7 +41,7 @@ Prasyarat:
 ### 1. Clone repository
 
 ```cmd
-git clone https://github.com/USERNAME_GITHUB/Rizam_Finance.git
+git clone https://github.com/RizqiZamzamiJamil/Rizam_Finance.git
 cd Rizam_Finance
 ```
 

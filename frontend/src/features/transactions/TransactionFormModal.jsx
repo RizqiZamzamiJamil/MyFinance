@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowDownLeft, ArrowUpRight, Save } from 'lucide-react';
 import { financeApi } from '../../shared/api/financeApi.js';
-import { toDateInput } from '../../shared/lib/formatters.js';
+import { toDateInput, toTimeInput } from '../../shared/lib/formatters.js';
 import { Button } from '../../shared/ui/Button.jsx';
 import { Field, controlClassName } from '../../shared/ui/Field.jsx';
 import { Modal } from '../../shared/ui/Modal.jsx';
@@ -16,7 +16,8 @@ function createInitialForm(type, transaction) {
     categoryId: transaction?.category?.id ?? '',
     subcategoryId: transaction?.subcategory?.id ?? '',
     description: transaction?.description ?? '',
-    occurredAt: toDateInput(transaction?.occurredAt),
+    occurredDate: toDateInput(transaction?.occurredAt),
+    occurredTime: transaction?.hasExplicitTime ? toTimeInput(transaction.occurredAt) : '',
   };
 }
 
@@ -92,14 +93,18 @@ export function TransactionFormModal({ initialType, transaction, onClose, onSave
     setBusy(true);
     setError('');
     try {
+      // Baca nilai akhir dari form agar kontrol waktu native tetap konsisten saat disubmit.
+      const submittedTime = new FormData(event.currentTarget).get('occurredTime')?.toString() ?? '';
+      // Pukul 12:00 hanya dipakai internal agar tanggal tanpa waktu tidak bergeser zona waktu.
+      const occurredTime = submittedTime || '12:00';
       const payload = {
         type: form.type,
         amount: Number(form.amount),
         categoryId: form.categoryId,
         subcategoryId: form.subcategoryId,
         description: form.description,
-        // Gunakan pukul 12:00 agar tanggal tidak bergeser saat dikonversi ke UTC.
-        occurredAt: new Date(`${form.occurredAt}T12:00:00`).toISOString(),
+        occurredAt: new Date(`${form.occurredDate}T${occurredTime}:00`).toISOString(),
+        hasExplicitTime: Boolean(submittedTime),
       };
       if (transaction) {
         await financeApi.updateTransaction(transaction.id, payload);
@@ -118,7 +123,7 @@ export function TransactionFormModal({ initialType, transaction, onClose, onSave
   return (
     <Modal
       title={transaction ? 'Ubah transaksi' : 'Tambah transaksi'}
-      description="Setiap transaksi wajib memiliki nominal, jenis, subjenis, tanggal, dan keterangan."
+      description="Isi nominal, jenis, subjenis, tanggal, dan keterangan. Waktu transaksi bersifat opsional."
       onClose={onClose}
       size="lg"
     >
@@ -153,7 +158,7 @@ export function TransactionFormModal({ initialType, transaction, onClose, onSave
             </button>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-3">
             <Field label="Nominal" hint="Rupiah" required>
               <input
                 className={controlClassName}
@@ -171,9 +176,18 @@ export function TransactionFormModal({ initialType, transaction, onClose, onSave
               <input
                 className={controlClassName}
                 type="date"
-                value={form.occurredAt}
-                onChange={(event) => updateField('occurredAt', event.target.value)}
+                value={form.occurredDate}
+                onChange={(event) => updateField('occurredDate', event.target.value)}
                 required
+              />
+            </Field>
+            <Field label="Waktu" hint="Opsional">
+              <input
+                className={controlClassName}
+                name="occurredTime"
+                type="time"
+                value={form.occurredTime}
+                onChange={(event) => updateField('occurredTime', event.target.value)}
               />
             </Field>
           </div>

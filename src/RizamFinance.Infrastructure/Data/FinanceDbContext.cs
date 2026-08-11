@@ -58,5 +58,7 @@ public sealed class FinanceDbContext(DbContextOptions<FinanceDbContext> options)
         settings.ToTable("FinanceSettings");
         settings.HasKey(item => item.Id);
         settings.Property(item => item.Id).ValueGeneratedNever();
+        settings.Property(item => item.PinHash).HasMaxLength(128);
+        settings.Property(item => item.PinSalt).HasMaxLength(64);
     }
 }

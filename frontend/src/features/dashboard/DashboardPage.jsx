@@ -6,6 +6,8 @@ import {
   ArrowUpRight,
   CalendarDays,
   CircleDollarSign,
+  Eye,
+  EyeOff,
   Pencil,
   PiggyBank,
   Repeat2,
@@ -201,6 +203,9 @@ export function DashboardPage({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [retryKey, setRetryKey] = useState(0);
+  // Nilai sensitif selalu kembali tersembunyi ketika dashboard dibuka ulang.
+  const [balanceVisible, setBalanceVisible] = useState(false);
+  const [targetVisible, setTargetVisible] = useState(false);
 
   // Ambil kembali data dashboard saat periode grafik atau isi transaksi berubah.
   useEffect(() => {
@@ -267,10 +272,26 @@ export function DashboardPage({
             <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
               <div>
                 <div className="text-muted flex items-center gap-2 text-xs font-medium">
-                  <WalletCards className="text-primary size-4" aria-hidden="true" /> Saldo tersedia
+                  <WalletCards className="text-primary size-4" aria-hidden="true" />
+                  <span>Saldo tersedia</span>
+                  <button
+                    type="button"
+                    aria-label={
+                      balanceVisible ? 'Sembunyikan saldo tersedia' : 'Tampilkan saldo tersedia'
+                    }
+                    className="border-line bg-surface-muted text-muted hover:border-primary/60 hover:text-primary flex size-8 items-center justify-center rounded-lg border transition-colors"
+                    onClick={() => setBalanceVisible((value) => !value)}
+                    title={balanceVisible ? 'Sembunyikan saldo' : 'Tampilkan saldo'}
+                  >
+                    {balanceVisible ? (
+                      <EyeOff className="size-4" aria-hidden="true" />
+                    ) : (
+                      <Eye className="size-4" aria-hidden="true" />
+                    )}
+                  </button>
                 </div>
                 <p className="text-copy mt-3 text-2xl font-semibold tracking-tight break-words sm:text-3xl lg:text-4xl 2xl:text-5xl">
-                  {formatCurrency(dashboard.currentBalance)}
+                  {balanceVisible ? formatCurrency(dashboard.currentBalance) : 'Rp ••••••••'}
                 </p>
                 <p className="text-muted mt-2 text-xs sm:text-sm">
                   Saldo berasal dari seluruh pemasukan, pengeluaran, dan penyesuaian yang tercatat.
@@ -303,12 +324,37 @@ export function DashboardPage({
               <div>
                 <p className="text-muted text-xs font-medium">Target saldo aman</p>
                 <p className="text-copy mt-2 text-xl font-semibold">
-                  {targetEnabled ? formatCurrency(alert.minimumBalance) : 'Belum diatur'}
+                  {targetEnabled
+                    ? targetVisible
+                      ? formatCurrency(alert.minimumBalance)
+                      : 'Rp ••••••••'
+                    : 'Belum diatur'}
                 </p>
               </div>
-              <span className="border-primary/30 bg-primary/10 text-primary flex size-10 items-center justify-center rounded-xl border">
-                <ShieldCheck className="size-5" aria-hidden="true" />
-              </span>
+              <div className="flex items-center gap-2">
+                {targetEnabled ? (
+                  <button
+                    type="button"
+                    aria-label={
+                      targetVisible
+                        ? 'Sembunyikan target saldo aman'
+                        : 'Tampilkan target saldo aman'
+                    }
+                    className="border-line bg-surface-muted text-muted hover:border-primary/60 hover:text-primary flex size-10 items-center justify-center rounded-xl border transition-colors"
+                    onClick={() => setTargetVisible((value) => !value)}
+                    title={targetVisible ? 'Sembunyikan target' : 'Tampilkan target'}
+                  >
+                    {targetVisible ? (
+                      <EyeOff className="size-5" aria-hidden="true" />
+                    ) : (
+                      <Eye className="size-5" aria-hidden="true" />
+                    )}
+                  </button>
+                ) : null}
+                <span className="border-primary/30 bg-primary/10 text-primary flex size-10 items-center justify-center rounded-xl border">
+                  <ShieldCheck className="size-5" aria-hidden="true" />
+                </span>
+              </div>
             </div>
             {targetEnabled ? (
               <>
@@ -319,8 +365,13 @@ export function DashboardPage({
                   />
                 </div>
                 <div className="text-muted mt-3 flex justify-between gap-3 text-[11px]">
-                  <span>Batas {formatCurrency(alert.minimumBalance, true)}</span>
-                  <span>Pulih {formatCurrency(alert.recoveryThreshold, true)}</span>
+                  <span>
+                    Batas {targetVisible ? formatCurrency(alert.minimumBalance, true) : 'Rp ••••'}
+                  </span>
+                  <span>
+                    Pulih{' '}
+                    {targetVisible ? formatCurrency(alert.recoveryThreshold, true) : 'Rp ••••'}
+                  </span>
                 </div>
               </>
             ) : (

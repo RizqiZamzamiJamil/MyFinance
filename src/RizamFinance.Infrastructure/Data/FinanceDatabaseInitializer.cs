@@ -21,6 +21,10 @@ public sealed class FinanceDatabaseInitializer(FinanceDbContext context, TimePro
             await command.ExecuteScalarAsync(cancellationToken);
         }
 
+        // EnsureCreated tidak menambah kolom pada database lama, jadi upgrade kecil ini menjaga data versi 1.0.0 tetap utuh.
+        await EnsureSecurityColumnsAsync(connection, cancellationToken);
+        await EnsureTransactionTimeColumnAsync(connection, cancellationToken);
+
         // Tambahkan pengaturan default pada database yang baru dibuat.
         if (!await context.Settings.AnyAsync(cancellationToken))
         {
@@ -41,6 +45,81 @@ public sealed class FinanceDatabaseInitializer(FinanceDbContext context, TimePro
         if (seedDemoData && !await context.LedgerEntries.AnyAsync(cancellationToken))
         {
             await SeedDemoDataAsync(cancellationToken);
+        }
+    }
+
+    private static async Task EnsureSecurityColumnsAsync(
+        System.Data.Common.DbConnection connection,
+        CancellationToken cancellationToken)
+    {
+        var columns = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        await using (var command = connection.CreateCommand())
+        {
+            command.CommandText = "PRAGMA table_info('FinanceSettings');";
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                columns.Add(reader.GetString(1));
+            }
+        }
+
+        var upgrades = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["AppLockEnabled"] = "ALTER TABLE FinanceSettings ADD COLUMN AppLockEnabled INTEGER NOT NULL DEFAULT 0;",
+            ["PinHash"] = "ALTER TABLE FinanceSettings ADD COLUMN PinHash TEXT NULL;",
+            ["PinSalt"] = "ALTER TABLE FinanceSettings ADD COLUMN PinSalt TEXT NULL;",
+            ["PinIterations"] = "ALTER TABLE FinanceSettings ADD COLUMN PinIterations INTEGER NOT NULL DEFAULT 0;",
+        };
+
+        foreach (var (column, sql) in upgrades)
+        {
+            if (columns.Contains(column))
+            {
+                continue;
+            }
+
+            await using var command = connection.CreateCommand();
+            command.CommandText = sql;
+            await command.ExecuteNonQueryAsync(cancellationToken);
+        }
+    }
+
+    // Tambahkan penanda waktu tanpa menghapus transaksi yang sudah tersimpan pada versi sebelumnya.
+    private static async Task EnsureTransactionTimeColumnAsync(
+        System.Data.Common.DbConnection connection,
+        CancellationToken cancellationToken)
+    {
+        var hasExplicitTimeColumn = false;
+        await using (var command = connection.CreateCommand())
+        {
+            command.CommandText = "PRAGMA table_info('LedgerEntries');";
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                if (string.Equals(reader.GetString(1), "HasExplicitTime", StringComparison.OrdinalIgnoreCase))
+                {
+                    hasExplicitTimeColumn = true;
+                    break;
+                }
+            }
+        }
+
+        if (hasExplicitTimeColumn)
+        {
+            return;
+        }
+
+        await using (var command = connection.CreateCommand())
+        {
+            command.CommandText = "ALTER TABLE LedgerEntries ADD COLUMN HasExplicitTime INTEGER NOT NULL DEFAULT 0;";
+            await command.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        // Penyesuaian saldo dibuat otomatis pada waktu kejadian, jadi jamnya tetap ditampilkan.
+        await using (var command = connection.CreateCommand())
+        {
+            command.CommandText = "UPDATE LedgerEntries SET HasExplicitTime = 1 WHERE Kind = 'BalanceAdjustment';";
+            await command.ExecuteNonQueryAsync(cancellationToken);
         }
     }
 
@@ -96,6 +175,7 @@ public sealed class FinanceDatabaseInitializer(FinanceDbContext context, TimePro
             AmountCents = Domain.Rules.Money.ToCents(amount),
             Description = description,
             OccurredAt = occurredAt,
+            HasExplicitTime = false,
             CategoryId = category.Id,
             SubcategoryId = subcategory.Id,
             CreatedAt = utcNow,
@@ -113,6 +193,7 @@ public sealed class FinanceDatabaseInitializer(FinanceDbContext context, TimePro
             AmountCents = Domain.Rules.Money.ToCents(amount, allowNegative: true),
             Description = description,
             OccurredAt = occurredAt,
+            HasExplicitTime = true,
             CreatedAt = utcNow,
             UpdatedAt = utcNow,
         };

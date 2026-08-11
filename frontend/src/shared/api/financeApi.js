@@ -1,6 +1,8 @@
 // Kumpulan fungsi frontend untuk membaca dan mengubah data melalui API lokal .NET.
 // Pada aplikasi desktop API memakai origin WebView; saat development request diteruskan oleh Vite.
 const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
+// Token hanya disimpan di memori supaya aplikasi meminta PIN lagi setelah proses desktop dibuka ulang.
+let appSessionToken = null;
 
 // Jalankan fetch sekaligus siapkan header dan pesan error dengan format yang sama.
 async function request(path, options = {}) {
@@ -9,6 +11,7 @@ async function request(path, options = {}) {
     headers: {
       Accept: 'application/json',
       ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+      ...(appSessionToken ? { 'X-RizamFinance-Session': appSessionToken } : {}),
       ...options.headers,
     },
   });
@@ -29,6 +32,11 @@ async function request(path, options = {}) {
   return payload;
 }
 
+function rememberSecuritySession(payload) {
+  appSessionToken = payload?.sessionToken ?? null;
+  return payload;
+}
+
 // Ubah object filter menjadi query string dan lewati nilai yang kosong.
 function toQueryString(values) {
   const params = new URLSearchParams();
@@ -43,6 +51,25 @@ function toQueryString(values) {
 
 // Semua endpoint dikumpulkan di sini agar komponen React tidak memanggil fetch secara langsung.
 export const financeApi = {
+  getAppLockStatus: (signal) => request('/api/security/status', { signal }),
+  enableAppLock: (pin) =>
+    request('/api/security/setup', { method: 'POST', body: JSON.stringify({ pin }) }).then(
+      rememberSecuritySession,
+    ),
+  unlockApp: (pin) =>
+    request('/api/security/unlock', { method: 'POST', body: JSON.stringify({ pin }) }).then(
+      rememberSecuritySession,
+    ),
+  changeAppPin: (currentPin, newPin) =>
+    request('/api/security/pin', {
+      method: 'PUT',
+      body: JSON.stringify({ currentPin, newPin }),
+    }).then(rememberSecuritySession),
+  disableAppLock: (pin) =>
+    request('/api/security/disable', {
+      method: 'POST',
+      body: JSON.stringify({ pin }),
+    }).then(rememberSecuritySession),
   getDashboard: (chartPeriod, signal) =>
     request(`/api/dashboard${toQueryString({ chartPeriod })}`, { signal }),
   getTransactions: (filters = {}, signal) =>

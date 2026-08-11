@@ -8,7 +8,8 @@ public sealed record TransactionRequest(
     Guid CategoryId,
     Guid SubcategoryId,
     string Description,
-    DateTimeOffset OccurredAt);
+    DateTimeOffset OccurredAt,
+    bool HasExplicitTime);
 
 public sealed record CategoryRequest(string Name, string Type, string BadgeColor);
 
@@ -17,6 +18,20 @@ public sealed record SubcategoryRequest(string Name);
 public sealed record BalanceRequest(decimal Balance, string Description);
 
 public sealed record FinancialTargetRequest(decimal MinimumBalance);
+
+// Request keamanan dipisahkan agar PIN lama hanya diminta pada operasi yang sensitif.
+public sealed record PinSetupRequest(string Pin);
+
+public sealed record PinUnlockRequest(string Pin);
+
+public sealed record PinChangeRequest(string CurrentPin, string NewPin);
+
+public sealed record PinDisableRequest(string Pin);
+
+public sealed record AppLockStatusDto(bool IsEnabled);
+
+// Token sesi hanya berlaku selama proses aplikasi desktop masih berjalan.
+public sealed record AppLockSessionDto(bool IsEnabled, string? SessionToken);
 
 // Filter opsional yang diterima endpoint riwayat transaksi.
 public sealed record TransactionQuery(
@@ -37,6 +52,7 @@ public sealed record TransactionDto(
     decimal SignedAmount,
     string Description,
     DateTimeOffset OccurredAt,
+    bool HasExplicitTime,
     LookupDto? Category,
     LookupDto? Subcategory,
     string BadgeColor);

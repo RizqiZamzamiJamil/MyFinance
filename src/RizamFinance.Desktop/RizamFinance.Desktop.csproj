@@ -22,7 +22,7 @@
   </ItemGroup>
 
   <PropertyGroup>
-    <!-- Pengaturan executable Windows, versi 1.0.0, ikon, dan runtime yang disertakan. -->
+    <!-- Pengaturan executable Windows, versi 1.1.0, ikon, dan runtime yang disertakan. -->
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
@@ -34,8 +34,8 @@
     <Authors>RizamDev</Authors>
     <Description>Aplikasi pencatatan keuangan pribadi yang lokal dan privat.</Description>
     <ApplicationIcon>Assets\RizamFinance.ico</ApplicationIcon>
-    <Version>1.0.0</Version>
-    <ApplicationVersion>1.0.0.0</ApplicationVersion>
+    <Version>1.1.0</Version>
+    <ApplicationVersion>1.1.0.0</ApplicationVersion>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
     <PublishSingleFile>false</PublishSingleFile>

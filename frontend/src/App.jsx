@@ -1,7 +1,9 @@
 // Komponen utama yang memilih halaman aktif serta mengatur modal dan notifikasi global.
 import { lazy, Suspense, useEffect, useState } from 'react';
+import { AppLockScreen } from './features/security/AppLockScreen.jsx';
+import { financeApi } from './shared/api/financeApi.js';
 import { AppShell } from './shared/layout/AppShell.jsx';
-import { LoadingState } from './shared/ui/Feedback.jsx';
+import { ErrorState, LoadingState } from './shared/ui/Feedback.jsx';
 import { Toast } from './shared/ui/Toast.jsx';
 
 // Setiap halaman baru diunduh ketika dibuka agar waktu startup aplikasi lebih singkat.
@@ -54,6 +56,24 @@ export default function App() {
   const [revision, setRevision] = useState(0);
   const [dialog, setDialog] = useState(null);
   const [toast, setToast] = useState(null);
+  const [lockState, setLockState] = useState({ checking: true, locked: false, error: '' });
+  const [securityRetryKey, setSecurityRetryKey] = useState(0);
+
+  // Periksa status PIN sebelum komponen halaman memulai request data keuangan.
+  useEffect(() => {
+    const controller = new AbortController();
+    financeApi
+      .getAppLockStatus(controller.signal)
+      .then((status) => {
+        setLockState({ checking: false, locked: status.isEnabled, error: '' });
+      })
+      .catch((requestError) => {
+        if (requestError.name !== 'AbortError') {
+          setLockState({ checking: false, locked: false, error: requestError.message });
+        }
+      });
+    return () => controller.abort();
+  }, [securityRetryKey]);
 
   // Simpan halaman aktif agar aplikasi kembali ke halaman tersebut saat dibuka lagi.
   useEffect(() => {
@@ -82,6 +102,38 @@ export default function App() {
 
   function openTransaction(type, transaction = null) {
     setDialog({ kind: 'transaction', type, transaction });
+  }
+
+  if (lockState.checking) {
+    return (
+      <main className="bg-app flex min-h-screen items-center justify-center px-4">
+        <LoadingState label="Memeriksa keamanan aplikasi..." />
+      </main>
+    );
+  }
+
+  if (lockState.error) {
+    return (
+      <main className="bg-app flex min-h-screen items-center justify-center px-4">
+        <div className="w-full max-w-xl">
+          <ErrorState
+            message={lockState.error}
+            onRetry={() => {
+              setLockState({ checking: true, locked: false, error: '' });
+              setSecurityRetryKey((value) => value + 1);
+            }}
+          />
+        </div>
+      </main>
+    );
+  }
+
+  if (lockState.locked) {
+    return (
+      <AppLockScreen
+        onUnlocked={() => setLockState({ checking: false, locked: false, error: '' })}
+      />
+    );
   }
 
   // Pilih komponen halaman yang ditampilkan berdasarkan menu yang sedang aktif.

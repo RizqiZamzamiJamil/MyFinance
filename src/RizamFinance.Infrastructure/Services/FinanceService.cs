@@ -181,6 +181,7 @@ public sealed partial class FinanceService(FinanceDbContext context, TimeProvide
             Money.FromCents(signedCents),
             entry.Description,
             entry.OccurredAt,
+            entry.HasExplicitTime,
             entry.Category is null ? null : new LookupDto(entry.Category.Id, entry.Category.Name),
             entry.Subcategory is null ? null : new LookupDto(entry.Subcategory.Id, entry.Subcategory.Name),
             entry.Category?.BadgeColor ?? "#64748b");

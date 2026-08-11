@@ -14,6 +14,9 @@ public sealed class LedgerEntry
 
     public DateTimeOffset OccurredAt { get; set; }
 
+    // Menandai bahwa pengguna memang mengisi waktu, sehingga UI tidak menampilkan jam bawaan.
+    public bool HasExplicitTime { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset UpdatedAt { get; set; }

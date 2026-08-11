@@ -12,6 +12,8 @@ RizamFinance adalah aplikasi desktop Windows untuk mencatat dan memantau keuanga
 - grafik harian, mingguan, dan bulanan;
 - ringkasan transaksi terbesar dan jenis transaksi paling sering digunakan;
 - target saldo minimum dengan peringatan otomatis;
+- saldo dan target aman tersembunyi secara default;
+- kunci aplikasi opsional menggunakan PIN 6 digit;
 - database lokal dan dapat digunakan secara offline.
 
 ## Stack
@@ -84,18 +86,18 @@ Jalankan dari Command Prompt pada root proyek:
 
 ```cmd
 dotnet tool restore
-scripts\package 1.0.0
+scripts\package 1.1.0
 ```
 
 Hasil installer:
 
 ```text
-artifacts\1.0.0\installer\RizamDev.RizamFinance-win-Setup.exe
+artifacts\1.1.0\installer\RizamFinance-1.1.0-Setup.exe
 ```
 
 ## Instalasi untuk pengguna
 
 1. Pastikan Windows 10/11 x64 dan Microsoft Edge WebView2 Runtime tersedia.
-2. Jika RizamFinance 1.0.0 lama sudah terpasang, tutup aplikasi dan uninstall versi lama terlebih dahulu.
-3. Jalankan `RizamDev.RizamFinance-win-Setup.exe`.
+2. Jika RizamFinance sedang terbuka, tutup aplikasinya terlebih dahulu. Installer 1.1.0 dapat memperbarui instalasi 1.0.0.
+3. Jalankan `RizamFinance-1.1.0-Setup.exe`.
 4. Ikuti proses instalasi, lalu buka RizamFinance dari Shortcut Desktop atau Start Menu.

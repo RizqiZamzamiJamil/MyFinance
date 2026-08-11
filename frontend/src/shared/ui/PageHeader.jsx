@@ -2,7 +2,7 @@
 export function PageHeader({ eyebrow, title, description, actions }) {
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div className="max-w-2xl">
+      <div className="max-w-2xl min-w-0 flex-1">
         {eyebrow ? (
           <p className="text-primary mb-1 text-[11px] font-semibold tracking-[0.16em] uppercase">
             {eyebrow}
@@ -15,7 +15,9 @@ export function PageHeader({ eyebrow, title, description, actions }) {
           <p className="text-muted mt-2 text-xs leading-5 sm:text-sm sm:leading-6">{description}</p>
         ) : null}
       </div>
-      {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+      {actions ? (
+        <div className="flex flex-wrap items-center gap-2 sm:shrink-0">{actions}</div>
+      ) : null}
     </div>
   );
 }

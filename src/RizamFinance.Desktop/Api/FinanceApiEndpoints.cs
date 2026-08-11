@@ -14,8 +14,34 @@ public static class FinanceApiEndpoints
     {
         var api = endpoints.MapGroup("/api");
 
-        // Endpoint untuk memeriksa API dan mengambil seluruh isi dashboard.
+        // Endpoint keamanan tetap dapat dibuka sebelum pengguna memiliki token sesi.
         api.MapGet("/health", () => Results.Ok(new { status = "healthy" }));
+        api.MapGet("/security/status", async (
+            AppSecurityService securityService,
+            CancellationToken cancellationToken) =>
+            Results.Ok(await securityService.GetStatusAsync(cancellationToken)));
+        api.MapPost("/security/setup", async (
+            AppSecurityService securityService,
+            PinSetupRequest request,
+            CancellationToken cancellationToken) =>
+            Results.Ok(await securityService.EnableAsync(request, cancellationToken)));
+        api.MapPost("/security/unlock", async (
+            AppSecurityService securityService,
+            PinUnlockRequest request,
+            CancellationToken cancellationToken) =>
+            Results.Ok(await securityService.UnlockAsync(request, cancellationToken)));
+        api.MapPut("/security/pin", async (
+            AppSecurityService securityService,
+            PinChangeRequest request,
+            CancellationToken cancellationToken) =>
+            Results.Ok(await securityService.ChangePinAsync(request, cancellationToken)));
+        api.MapPost("/security/disable", async (
+            AppSecurityService securityService,
+            PinDisableRequest request,
+            CancellationToken cancellationToken) =>
+            Results.Ok(await securityService.DisableAsync(request, cancellationToken)));
+
+        // Endpoint untuk mengambil seluruh isi dashboard.
         api.MapGet("/dashboard", async (
             FinanceService service,
             string? chartPeriod,

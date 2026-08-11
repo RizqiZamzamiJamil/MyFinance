@@ -11,7 +11,7 @@ import {
   WalletCards,
 } from 'lucide-react';
 import { financeApi } from '../../shared/api/financeApi.js';
-import { formatCurrency, formatDateTime } from '../../shared/lib/formatters.js';
+import { formatCurrency, formatTransactionDate } from '../../shared/lib/formatters.js';
 import { CategoryBadge, TypeBadge } from '../../shared/ui/Badge.jsx';
 import { Button } from '../../shared/ui/Button.jsx';
 import { Card } from '../../shared/ui/Card.jsx';
@@ -91,7 +91,9 @@ function TransactionCard({ transaction, onEdit, onDelete }) {
             <p className="text-copy line-clamp-2 text-sm font-semibold">
               {transaction.description}
             </p>
-            <p className="text-muted mt-1 text-[11px]">{formatDateTime(transaction.occurredAt)}</p>
+            <p className="text-muted mt-1 text-[11px]">
+              {formatTransactionDate(transaction.occurredAt, transaction.hasExplicitTime)}
+            </p>
           </div>
         </div>
         <TransactionActions transaction={transaction} onEdit={onEdit} onDelete={onDelete} />
@@ -326,7 +328,7 @@ export function TransactionsPage({ revision, onAddTransaction, onEditTransaction
                         <th className="px-5 py-3.5">Transaksi</th>
                         <th className="px-4 py-3.5">Arah</th>
                         <th className="px-4 py-3.5">Jenis & bentuk</th>
-                        <th className="px-4 py-3.5">Waktu</th>
+                        <th className="px-4 py-3.5">Tanggal</th>
                         <th className="px-4 py-3.5 text-right">Nominal</th>
                         <th className="w-24 px-5 py-3.5 text-right">Aksi</th>
                       </tr>
@@ -363,7 +365,10 @@ export function TransactionsPage({ revision, onAddTransaction, onEditTransaction
                             </div>
                           </td>
                           <td className="text-muted px-4 py-4 text-xs whitespace-nowrap">
-                            {formatDateTime(transaction.occurredAt)}
+                            {formatTransactionDate(
+                              transaction.occurredAt,
+                              transaction.hasExplicitTime,
+                            )}
                           </td>
                           <td className="px-4 py-4 text-right text-sm whitespace-nowrap">
                             <Amount transaction={transaction} />

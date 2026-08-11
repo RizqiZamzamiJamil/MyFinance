@@ -75,6 +75,8 @@ public sealed partial class LocalApiHost : IAsyncDisposable
         builder.Services.AddDbContext<FinanceDbContext>(database => database.UseSqlite(connectionString));
         builder.Services.AddScoped<FinanceDatabaseInitializer>();
         builder.Services.AddScoped<FinanceService>();
+        builder.Services.AddSingleton<AppUnlockSession>();
+        builder.Services.AddScoped<AppSecurityService>();
         // Izinkan frontend Vite mengakses API saat React dan .NET dijalankan terpisah.
         builder.Services.AddCors(cors => cors.AddPolicy("development", policy =>
             policy.WithOrigins("http://127.0.0.1:5173", "http://localhost:5173")
@@ -93,6 +95,17 @@ public sealed partial class LocalApiHost : IAsyncDisposable
                 + "connect-src 'self' http://127.0.0.1:5173 http://localhost:5173";
             try
             {
+                if (RequiresUnlockedSession(context.Request)
+                    && !await IsAuthorizedAsync(context, context.RequestAborted))
+                {
+                    await WriteProblemAsync(
+                        context,
+                        StatusCodes.Status401Unauthorized,
+                        "Aplikasi terkunci",
+                        "Masukkan PIN untuk membuka data keuangan.");
+                    return;
+                }
+
                 await next();
             }
             catch (FinanceException exception)
@@ -105,24 +118,22 @@ public sealed partial class LocalApiHost : IAsyncDisposable
                     FinanceConflictException => StatusCodes.Status409Conflict,
                     _ => StatusCodes.Status400BadRequest,
                 };
-                context.Response.StatusCode = statusCode;
-                await Results.Problem(
-                        statusCode: statusCode,
-                        title: "Permintaan tidak dapat diproses",
-                        detail: exception.Message)
-                    .ExecuteAsync(context);
+                await WriteProblemAsync(
+                    context,
+                    statusCode,
+                    "Permintaan tidak dapat diproses",
+                    exception.Message);
             }
             catch (Exception exception)
             {
                 // Catat error tak terduga, tetapi kirim pesan umum agar detail internal tidak tampil di UI.
                 var logger = context.RequestServices.GetRequiredService<ILogger<LocalApiHost>>();
                 LogUnhandledApiError(logger, exception);
-                context.Response.StatusCode = StatusCodes.Status500InternalServerError;
-                await Results.Problem(
-                        statusCode: StatusCodes.Status500InternalServerError,
-                        title: "Terjadi kesalahan pada aplikasi",
-                        detail: "RizamFinance tidak dapat menyelesaikan permintaan ini.")
-                    .ExecuteAsync(context);
+                await WriteProblemAsync(
+                    context,
+                    StatusCodes.Status500InternalServerError,
+                    "Terjadi kesalahan pada aplikasi",
+                    "RizamFinance tidak dapat menyelesaikan permintaan ini.");
             }
         });
         application.UseCors("development");
@@ -190,5 +201,43 @@ public sealed partial class LocalApiHost : IAsyncDisposable
         using var listener = new TcpListener(IPAddress.Loopback, 0);
         listener.Start();
         return ((IPEndPoint)listener.LocalEndpoint).Port;
+    }
+
+    private static bool RequiresUnlockedSession(HttpRequest request)
+    {
+        if (!request.Path.StartsWithSegments("/api")
+            || HttpMethods.IsOptions(request.Method))
+        {
+            return false;
+        }
+
+        return request.Path.Value is not "/api/health"
+            and not "/api/security/status"
+            and not "/api/security/setup"
+            and not "/api/security/unlock";
+    }
+
+    // Validasi token terhadap sesi in-memory; token ini otomatis hilang saat proses aplikasi ditutup.
+    private static async Task<bool> IsAuthorizedAsync(
+        HttpContext context,
+        CancellationToken cancellationToken)
+    {
+        var securityService = context.RequestServices.GetRequiredService<AppSecurityService>();
+        var sessionToken = context.Request.Headers["X-RizamFinance-Session"].FirstOrDefault();
+        return await securityService.IsAuthorizedAsync(sessionToken, cancellationToken);
+    }
+
+    // Tulis Problem Details secara eksplisit agar frontend selalu menerima pesan error, termasuk dari middleware.
+    private static async Task WriteProblemAsync(
+        HttpContext context,
+        int statusCode,
+        string title,
+        string detail)
+    {
+        context.Response.StatusCode = statusCode;
+        context.Response.ContentType = "application/problem+json";
+        await context.Response.WriteAsJsonAsync(
+            new { title, status = statusCode, detail },
+            cancellationToken: context.RequestAborted);
     }
 }

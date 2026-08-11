@@ -39,12 +39,27 @@ export function formatDateTime(value) {
   return dateTimeFormatter.format(new Date(value));
 }
 
+export function formatTransactionDate(value, hasExplicitTime) {
+  return hasExplicitTime ? formatDateTime(value) : formatDate(value);
+}
+
 export function toDateInput(value = new Date()) {
   const date = new Date(value);
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
+}
+
+export function toTimeInput(value) {
+  if (!value) {
+    return '';
+  }
+
+  const date = new Date(value);
+  const hour = String(date.getHours()).padStart(2, '0');
+  const minute = String(date.getMinutes()).padStart(2, '0');
+  return `${hour}:${minute}`;
 }
 
 export function transactionTypeLabel(type) {

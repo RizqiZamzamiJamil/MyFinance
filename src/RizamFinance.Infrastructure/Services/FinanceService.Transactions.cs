@@ -79,6 +79,7 @@ public sealed partial class FinanceService
             AmountCents = amountCents,
             Description = description,
             OccurredAt = request.OccurredAt,
+            HasExplicitTime = request.HasExplicitTime,
             CategoryId = selection.Category.Id,
             Category = selection.Category,
             SubcategoryId = selection.Subcategory.Id,
@@ -122,6 +123,7 @@ public sealed partial class FinanceService
         entry.AmountCents = ParsePositiveAmount(request.Amount);
         entry.Description = NormalizeDescription(request.Description);
         entry.OccurredAt = request.OccurredAt;
+        entry.HasExplicitTime = request.HasExplicitTime;
         entry.CategoryId = selection.Category.Id;
         entry.Category = selection.Category;
         entry.SubcategoryId = selection.Subcategory.Id;
@@ -183,6 +185,7 @@ public sealed partial class FinanceService
             AmountCents = adjustment,
             Description = NormalizeDescription(request.Description),
             OccurredAt = _timeProvider.GetLocalNow(),
+            HasExplicitTime = true,
             CreatedAt = now,
             UpdatedAt = now,
         };

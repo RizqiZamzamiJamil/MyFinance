@@ -1,4 +1,4 @@
-// Data pengaturan tunggal untuk target saldo minimum dan status peringatannya.
+// Data pengaturan tunggal untuk target saldo, peringatan, dan kunci PIN aplikasi.
 namespace RizamFinance.Domain.Models;
 
 public sealed class FinanceSettings
@@ -10,6 +10,14 @@ public sealed class FinanceSettings
     public long MinimumBalanceCents { get; set; }
 
     public bool AlertActive { get; set; }
+
+    public bool AppLockEnabled { get; set; }
+
+    public string? PinHash { get; set; }
+
+    public string? PinSalt { get; set; }
+
+    public int PinIterations { get; set; }
 
     public DateTimeOffset UpdatedAt { get; set; }
 }

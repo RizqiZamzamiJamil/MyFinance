@@ -1,6 +1,7 @@
 // Code-behind window yang menyiapkan WebView2 dan memuat frontend React.
 using System.Diagnostics;
 using System.IO;
+using System.Reflection;
 using System.Windows;
 using Microsoft.Web.WebView2.Core;
 
@@ -15,9 +16,24 @@ public partial class MainWindow : Window
     public MainWindow(string interfaceUrl, string apiUrl)
     {
         InitializeComponent();
+        Title = BuildWindowTitle();
         _interfaceOrigin = new Uri(interfaceUrl);
         _apiOrigin = new Uri(apiUrl);
         Loaded += HandleLoadedAsync;
+    }
+
+    // Ambil versi dari metadata build agar title bar selalu mengikuti versi aplikasi dan installer.
+    private static string BuildWindowTitle()
+    {
+        var assembly = typeof(MainWindow).Assembly;
+        var informationalVersion = assembly
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?
+            .InformationalVersion;
+        var displayVersion = informationalVersion?.Split('+', 2)[0];
+
+        return string.IsNullOrWhiteSpace(displayVersion)
+            ? "RizamFinance"
+            : $"RizamFinance v{displayVersion}";
     }
 
     // Saat window tampil, siapkan environment WebView2 lalu buka halaman frontend.

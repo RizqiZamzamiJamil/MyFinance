@@ -1,10 +1,10 @@
 # Script utama untuk membangun React + .NET lalu membuat installer EXE Windows.
 [CmdletBinding()]
 param(
-    # Nomor versi yang ditulis ke aplikasi dan installer, misalnya 1.0.0.
+    # Nomor versi yang ditulis ke aplikasi dan installer, misalnya 1.1.0.
     [Parameter()]
     [ValidatePattern('^\d+\.\d+\.\d+([-.][0-9A-Za-z.-]+)?$')]
-    [string]$Version = '1.0.0',
+    [string]$Version = '1.1.0',
 
     # Arsitektur Windows tujuan; proyek ini saat ini menyediakan installer win-x64.
     [Parameter()]

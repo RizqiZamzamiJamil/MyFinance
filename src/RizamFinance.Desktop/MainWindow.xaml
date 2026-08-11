@@ -8,6 +8,7 @@
         Height="900"
         MinWidth="820"
         MinHeight="640"
+        WindowState="Maximized"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource WindowBackground}"
         Icon="Assets/RizamFinance.ico">

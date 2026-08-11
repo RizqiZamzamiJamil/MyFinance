@@ -2,7 +2,6 @@
 import { useEffect, useState } from 'react';
 import {
   BellRing,
-  Database,
   HardDrive,
   Info,
   LockKeyhole,
@@ -18,6 +17,7 @@ import { Button } from '../../shared/ui/Button.jsx';
 import { Card } from '../../shared/ui/Card.jsx';
 import { ErrorState, LoadingState } from '../../shared/ui/Feedback.jsx';
 import { PageHeader } from '../../shared/ui/PageHeader.jsx';
+import { AppLockSettings } from '../security/AppLockSettings.jsx';
 
 // Baris informasi reusable yang dapat menampilkan ikon, penjelasan, dan tombol aksi.
 function SettingRow({ icon: Icon, title, description, action }) {
@@ -86,7 +86,7 @@ export function SettingsPage({ revision, onSetBalance, onSetTarget }) {
 
   return (
     <section className="min-h-[calc(100svh-var(--header-height))]">
-      <div className="mx-auto grid w-full max-w-[1600px] gap-5 px-4 py-5 sm:gap-6 sm:px-6 sm:py-7 md:px-8 lg:px-12 lg:py-8 xl:px-16 2xl:px-20 2xl:py-10">
+      <div className="mx-auto grid w-full max-w-[1600px] grid-cols-[minmax(0,1fr)] gap-5 px-4 py-5 sm:gap-6 sm:px-6 sm:py-7 md:px-8 lg:px-12 lg:py-8 xl:px-16 2xl:px-20 2xl:py-10">
         <PageHeader
           eyebrow="Preferensi aplikasi"
           title="Pengaturan keuangan"
@@ -139,138 +139,136 @@ export function SettingsPage({ revision, onSetBalance, onSetTarget }) {
           </Card>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(300px,0.8fr)] 2xl:gap-6">
-          <Card className="p-5 sm:p-6">
-            <div className="mb-5 flex items-center gap-3">
-              <span className="border-line bg-surface-muted text-primary flex size-10 items-center justify-center rounded-xl border">
-                <BellRing className="size-5" aria-hidden="true" />
-              </span>
-              <div>
-                <h2 className="text-copy text-base font-semibold">Logika peringatan saldo</h2>
-                <p className="text-muted mt-1 text-xs">
-                  Dirancang untuk menghindari notifikasi yang muncul-hilang terlalu cepat.
-                </p>
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(300px,0.8fr)] 2xl:gap-6">
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 2xl:gap-6">
+            <Card className="p-5 sm:p-6">
+              <div className="mb-5 flex items-center gap-3">
+                <span className="border-line bg-surface-muted text-primary flex size-10 items-center justify-center rounded-xl border">
+                  <BellRing className="size-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <h2 className="text-copy text-base font-semibold">Logika peringatan saldo</h2>
+                  <p className="text-muted mt-1 text-xs">
+                    Dirancang untuk menghindari notifikasi yang muncul-hilang terlalu cepat.
+                  </p>
+                </div>
               </div>
-            </div>
 
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div className="border-line bg-surface-muted rounded-xl border p-4">
-                <p className="text-muted text-[11px] font-semibold tracking-wide uppercase">
-                  Target
-                </p>
-                <p className="text-copy mt-2 text-sm font-semibold">
-                  {formatCurrency(settings.minimumBalance)}
-                </p>
-                <p className="text-muted mt-2 text-[11px] leading-5">
-                  Batas minimum yang Anda tetapkan.
-                </p>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="border-line bg-surface-muted rounded-xl border p-4">
+                  <p className="text-muted text-[11px] font-semibold tracking-wide uppercase">
+                    Target
+                  </p>
+                  <p className="text-copy mt-2 text-sm font-semibold">
+                    {formatCurrency(settings.minimumBalance)}
+                  </p>
+                  <p className="text-muted mt-2 text-[11px] leading-5">
+                    Batas minimum yang Anda tetapkan.
+                  </p>
+                </div>
+                <div className="border-warning/35 bg-warning/10 rounded-xl border p-4">
+                  <p className="text-[11px] font-semibold tracking-wide text-[#f8c65c] uppercase">
+                    Mendekati
+                  </p>
+                  <p className="text-copy mt-2 text-sm font-semibold">
+                    {formatCurrency(settings.approachThreshold)}
+                  </p>
+                  <p className="text-muted mt-2 text-[11px] leading-5">
+                    10% di atas target, peringatan mulai aktif.
+                  </p>
+                </div>
+                <div className="border-success/35 bg-success/10 rounded-xl border p-4">
+                  <p className="text-[11px] font-semibold tracking-wide text-[#64d9ad] uppercase">
+                    Aman kembali
+                  </p>
+                  <p className="text-copy mt-2 text-sm font-semibold">
+                    {formatCurrency(settings.recoveryThreshold)}
+                  </p>
+                  <p className="text-muted mt-2 text-[11px] leading-5">
+                    20% di atas target, peringatan dinonaktifkan.
+                  </p>
+                </div>
               </div>
-              <div className="border-warning/35 bg-warning/10 rounded-xl border p-4">
-                <p className="text-[11px] font-semibold tracking-wide text-[#f8c65c] uppercase">
-                  Mendekati
-                </p>
-                <p className="text-copy mt-2 text-sm font-semibold">
-                  {formatCurrency(settings.approachThreshold)}
-                </p>
-                <p className="text-muted mt-2 text-[11px] leading-5">
-                  10% di atas target, peringatan mulai aktif.
-                </p>
-              </div>
-              <div className="border-success/35 bg-success/10 rounded-xl border p-4">
-                <p className="text-[11px] font-semibold tracking-wide text-[#64d9ad] uppercase">
-                  Aman kembali
-                </p>
-                <p className="text-copy mt-2 text-sm font-semibold">
-                  {formatCurrency(settings.recoveryThreshold)}
-                </p>
-                <p className="text-muted mt-2 text-[11px] leading-5">
-                  20% di atas target, peringatan dinonaktifkan.
-                </p>
-              </div>
-            </div>
 
-            <div
-              className={`mt-4 flex items-start gap-3 rounded-xl border p-4 ${
-                settings.alertActive
-                  ? 'border-warning/40 bg-warning/10'
-                  : 'border-success/35 bg-success/10'
-              }`}
-            >
-              {settings.alertActive ? (
-                <BellRing className="text-warning mt-0.5 size-5 shrink-0" aria-hidden="true" />
-              ) : (
-                <ShieldCheck className="text-success mt-0.5 size-5 shrink-0" aria-hidden="true" />
-              )}
-              <div>
-                <p className="text-copy text-sm font-semibold">
-                  {settings.alertActive ? 'Peringatan sedang aktif' : 'Kondisi saldo aman'}
-                </p>
-                <p className="text-muted mt-1 text-xs leading-5">
-                  {settings.alertActive
-                    ? 'Tambahkan pemasukan atau kurangi pengeluaran hingga saldo melewati ambang pemulihan.'
-                    : 'Saldo saat ini berada di luar area peringatan yang aktif.'}
-                </p>
+              <div
+                className={`mt-4 flex items-start gap-3 rounded-xl border p-4 ${
+                  settings.alertActive
+                    ? 'border-warning/40 bg-warning/10'
+                    : 'border-success/35 bg-success/10'
+                }`}
+              >
+                {settings.alertActive ? (
+                  <BellRing className="text-warning mt-0.5 size-5 shrink-0" aria-hidden="true" />
+                ) : (
+                  <ShieldCheck className="text-success mt-0.5 size-5 shrink-0" aria-hidden="true" />
+                )}
+                <div>
+                  <p className="text-copy text-sm font-semibold">
+                    {settings.alertActive ? 'Peringatan sedang aktif' : 'Kondisi saldo aman'}
+                  </p>
+                  <p className="text-muted mt-1 text-xs leading-5">
+                    {settings.alertActive
+                      ? 'Tambahkan pemasukan atau kurangi pengeluaran hingga saldo melewati ambang pemulihan.'
+                      : 'Saldo saat ini berada di luar area peringatan yang aktif.'}
+                  </p>
+                </div>
               </div>
-            </div>
-          </Card>
+            </Card>
 
-          <Card className="p-5 sm:p-6">
-            <div className="mb-5 flex items-center gap-3">
-              <span className="border-line bg-surface-muted text-primary flex size-10 items-center justify-center rounded-xl border">
-                <LockKeyhole className="size-5" aria-hidden="true" />
-              </span>
-              <div>
-                <h2 className="text-copy text-base font-semibold">Privasi data</h2>
-                <p className="text-muted mt-1 text-xs">Tanpa akun dan tanpa cloud.</p>
+            <Card className="p-5 sm:p-6">
+              <div className="border-line flex items-center gap-3 border-b pb-4">
+                <Info className="text-primary size-5" aria-hidden="true" />
+                <div>
+                  <h2 className="text-copy text-base font-semibold">Tentang RizamFinance</h2>
+                  <p className="text-muted mt-1 text-xs">
+                    Aplikasi desktop untuk mencatat pemasukan, pengeluaran, saldo, dan target
+                    keuangan pribadi.
+                  </p>
+                </div>
               </div>
-            </div>
-            <div className="grid gap-4">
+              <div className="pt-4">
+                <div className="flex items-start gap-3">
+                  <span className="border-line bg-surface-muted text-primary flex size-10 shrink-0 items-center justify-center rounded-xl border">
+                    <PiggyBank className="size-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h3 className="text-copy text-sm font-semibold">Pembaruan versi 1.1.0</h3>
+                    <ol className="text-muted mt-2 grid gap-1.5 text-xs leading-5">
+                      <li>1. PIN 6 digit yang dapat diaktifkan untuk menjaga privasi aplikasi.</li>
+                      <li>2. Saldo dan target saldo disembunyikan secara default.</li>
+                    </ol>
+                  </div>
+                </div>
+              </div>
+            </Card>
+          </div>
+
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 2xl:gap-6">
+            <AppLockSettings />
+            <Card className="p-5 sm:p-6">
+              <div className="mb-5 flex items-center gap-3">
+                <span className="border-line bg-surface-muted text-primary flex size-10 items-center justify-center rounded-xl border">
+                  <LockKeyhole className="size-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <h2 className="text-copy text-base font-semibold">Privasi data</h2>
+                  <p className="text-muted mt-1 text-xs">
+                    Data tersimpan secara lokal dan offline di desktop Anda.
+                  </p>
+                </div>
+              </div>
               <div className="flex items-start gap-3">
                 <HardDrive className="text-primary mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 <p className="text-muted text-xs leading-5">
-                  Database SQLite tersimpan di folder aplikasi lokal Windows milik pengguna.
+                  Lokasi data:{' '}
+                  <span className="text-copy break-all">
+                    %LOCALAPPDATA%\RizamFinance\finance.db
+                  </span>
                 </p>
               </div>
-              <div className="flex items-start gap-3">
-                <Database className="text-primary mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                <p className="text-muted text-xs leading-5">
-                  Lokasi default:{' '}
-                  <span className="text-copy">%LOCALAPPDATA%\RizamFinance\finance.db</span>
-                </p>
-              </div>
-              <div className="flex items-start gap-3">
-                <ShieldCheck className="text-primary mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                <p className="text-muted text-xs leading-5">
-                  API hanya mendengarkan alamat loopback perangkat, bukan jaringan luar.
-                </p>
-              </div>
-            </div>
-          </Card>
+            </Card>
+          </div>
         </div>
-
-        <Card className="p-5 sm:p-6">
-          <div className="border-line flex items-center gap-3 border-b pb-5">
-            <Info className="text-primary size-5" aria-hidden="true" />
-            <div>
-              <h2 className="text-copy text-base font-semibold">Tentang RizamFinance</h2>
-              <p className="text-muted mt-1 text-xs">
-                Aplikasi desktop pencatatan keuangan pribadi.
-              </p>
-            </div>
-          </div>
-          <div className="pt-5">
-            <SettingRow
-              icon={PiggyBank}
-              title="RizamFinance 1.0.0"
-              description="Dibangun dengan React, .NET 10 LTS, WPF WebView2, dan SQLite untuk Windows 10/11 x64."
-            />
-            <SettingRow
-              icon={LockKeyhole}
-              title="Tidak ada sinkronisasi eksternal"
-              description="Aplikasi tidak mengirim catatan keuangan, kategori, saldo, atau target ke Rizam_API maupun layanan pihak ketiga."
-            />
-          </div>
-        </Card>
 
         {error ? <p className="text-center text-xs text-[#ff8a8a]">{error}</p> : null}
       </div>

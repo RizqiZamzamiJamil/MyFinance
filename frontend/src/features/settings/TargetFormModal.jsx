@@ -1,6 +1,6 @@
 // Modal untuk melihat dan mengubah target saldo minimum.
 import { useEffect, useState } from 'react';
-import { Save, ShieldCheck } from 'lucide-react';
+import { Save, ShieldCheck } from '../../shared/ui/PixelIcons.jsx';
 import { financeApi } from '../../shared/api/financeApi.js';
 import { formatCurrency } from '../../shared/lib/formatters.js';
 import { Button } from '../../shared/ui/Button.jsx';
@@ -44,7 +44,7 @@ export function TargetFormModal({ onClose, onSaved }) {
     setError('');
     try {
       await financeApi.updateFinancialTarget({ minimumBalance: Number(minimumBalance) });
-      onSaved('Target saldo minimal berhasil diperbarui.');
+      onSaved('Target udah diubah.');
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -53,30 +53,26 @@ export function TargetFormModal({ onClose, onSaved }) {
   }
 
   return (
-    <Modal
-      title="Atur target saldo minimal"
-      description="Gunakan target sebagai batas pengaman, bukan sebagai pengganti anggaran bulanan."
-      onClose={onClose}
-    >
+    <Modal title="Target saldo aman" onClose={onClose}>
       <form onSubmit={handleSubmit}>
         <div className="grid gap-5 p-5 sm:p-6">
           {settings ? (
             <div className="grid grid-cols-2 gap-3">
               <div className="border-line bg-surface-muted rounded-xl border p-3.5">
-                <p className="text-muted text-[11px]">Saldo saat ini</p>
+                <p className="text-muted text-xs">Saldo sekarang</p>
                 <p className="text-copy mt-1 text-sm font-semibold">
                   {formatCurrency(settings.currentBalance)}
                 </p>
               </div>
               <div className="border-line bg-surface-muted rounded-xl border p-3.5">
-                <p className="text-muted text-[11px]">Target sebelumnya</p>
+                <p className="text-muted text-xs">Target lama</p>
                 <p className="text-copy mt-1 text-sm font-semibold">
                   {formatCurrency(settings.minimumBalance)}
                 </p>
               </div>
             </div>
           ) : null}
-          <Field label="Target saldo minimal" hint="Isi 0 untuk menonaktifkan" required>
+          <Field label="Target" hint="isi 0 buat matiin" required>
             <input
               className={controlClassName}
               type="number"
@@ -89,28 +85,16 @@ export function TargetFormModal({ onClose, onSaved }) {
               required
             />
           </Field>
-
-          <div className="border-primary/35 bg-primary/10 flex items-start gap-3 rounded-xl border p-4">
-            <ShieldCheck className="text-primary mt-0.5 size-5 shrink-0" aria-hidden="true" />
-            <p className="text-muted text-xs leading-5">
-              Peringatan muncul saat saldo berada maksimal 10% di atas target. Setelah aktif,
-              peringatan baru hilang ketika saldo mencapai 20% di atas target agar tidak berkedip
-              saat saldo naik-turun tipis.
-            </p>
-          </div>
           {error ? (
-            <p className="border-danger/40 bg-danger/10 rounded-xl border p-3 text-xs text-[#ff8a8a]">
+            <p className="border-danger/40 bg-danger/10 text-expense rounded-xl border p-3 text-xs">
               {error}
             </p>
           ) : null}
         </div>
         <footer className="border-line bg-surface-muted flex justify-end gap-2 border-t px-5 py-4 sm:px-6">
-          <Button disabled={busy} onClick={onClose} variant="ghost">
-            Batal
-          </Button>
           <Button disabled={busy || loading} type="submit">
             <Save className="size-4" aria-hidden="true" />
-            {busy ? 'Menyimpan...' : 'Simpan target'}
+            {busy ? 'Bentar...' : 'Simpan'}
           </Button>
         </footer>
       </form>

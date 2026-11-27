@@ -11,7 +11,7 @@ async function request(path, options = {}) {
     headers: {
       Accept: 'application/json',
       ...(options.body ? { 'Content-Type': 'application/json' } : {}),
-      ...(appSessionToken ? { 'X-RizamFinance-Session': appSessionToken } : {}),
+      ...(appSessionToken ? { 'X-MyFinance-Session': appSessionToken } : {}),
       ...options.headers,
     },
   });

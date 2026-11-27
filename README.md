@@ -1,6 +1,6 @@
-# RizamFinance
+# MyFinance
 
-RizamFinance adalah aplikasi desktop Windows untuk mencatat dan memantau keuangan pribadi secara lokal tanpa akun.
+MyFinance adalah aplikasi desktop Windows untuk mencatat dan memantau keuangan pribadi secara lokal tanpa akun.
 
 ## Fitur
 
@@ -24,11 +24,11 @@ RizamFinance adalah aplikasi desktop Windows untuk mencatat dan memantau keuanga
 | Backend            | ASP.NET Core Minimal API dan Kestrel |
 | Database           | SQLite, Entity Framework Core 10     |
 | Grafik dan ikon UI | Recharts, Lucide React               |
-| Font               | Poppins                              |
+| Font               | Pixelify Sans                        |
 | Desktop            | .NET 10, C#, WPF, WebView2           |
 | Installer          | Velopack, self-contained `win-x64`   |
 
-Data pengguna tersimpan di `%LOCALAPPDATA%\RizamFinance\finance.db` dan tidak dikirim ke server eksternal.
+Data pengguna tersimpan di `%LOCALAPPDATA%\MyFinance\finance.db` dan tidak dikirim ke server eksternal.
 
 ## Run aplikasi untuk development
 
@@ -43,14 +43,14 @@ Prasyarat:
 ### 1. Clone repository
 
 ```cmd
-git clone https://github.com/RizqiZamzamiJamil/Rizam_Finance.git
-cd Rizam_Finance
+git clone https://github.com/RizqiZamzamiJamil/MyFinance.git
+cd MyFinance
 ```
 
 ### 2. Install dependency
 
 ```cmd
-dotnet restore .\RizamFinance.sln
+dotnet restore .\MyFinance.sln
 cd frontend
 npm install
 ```
@@ -68,15 +68,15 @@ npm run dev
 Terminal kedua, masuk ke root proyek lalu jalankan .NET:
 
 ```cmd
-cd Rizam_Finance
-dotnet watch --project .\src\RizamFinance.Desktop\RizamFinance.Desktop.csproj run
+cd MyFinance
+dotnet watch --project .\src\MyFinance.Desktop\MyFinance.Desktop.csproj run
 ```
 
-Window RizamFinance akan terbuka otomatis.
+Window MyFinance akan terbuka otomatis.
 
 - frontend berjalan di `http://127.0.0.1:5173`;
 - API .NET berjalan di `http://127.0.0.1:5107`;
-- database development tersimpan di `%LOCALAPPDATA%\RizamFinance-Dev\finance.db`.
+- database development tersimpan di `%LOCALAPPDATA%\MyFinance-Dev\finance.db`.
 
 Frontend juga dapat dibuka langsung melalui browser di `http://127.0.0.1:5173`. Terminal .NET harus tetap berjalan karena data berasal dari API lokal .NET.
 
@@ -86,18 +86,18 @@ Jalankan dari Command Prompt pada root proyek:
 
 ```cmd
 dotnet tool restore
-scripts\package 1.1.0
+scripts\package 2.0.0
 ```
 
 Hasil installer:
 
 ```text
-artifacts\1.1.0\installer\RizamFinance-1.1.0-Setup.exe
+artifacts\2.0.0\installer\MyFinance-2.0.0-Setup.exe
 ```
 
 ## Instalasi untuk pengguna
 
 1. Pastikan Windows 10/11 x64 dan Microsoft Edge WebView2 Runtime tersedia.
-2. Jika RizamFinance sedang terbuka, tutup aplikasinya terlebih dahulu. Installer 1.1.0 dapat memperbarui instalasi 1.0.0.
-3. Jalankan `RizamFinance-1.1.0-Setup.exe`.
-4. Ikuti proses instalasi, lalu buka RizamFinance dari Shortcut Desktop atau Start Menu.
+2. Jika MyFinance sedang terbuka, tutup aplikasinya terlebih dahulu.
+3. Jalankan `MyFinance-2.0.0-Setup.exe`.
+4. Ikuti proses instalasi, lalu buka MyFinance dari Shortcut Desktop atau Start Menu.

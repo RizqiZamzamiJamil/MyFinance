@@ -1,25 +1,35 @@
-/* Style global untuk tema gelap, font Poppins, warna aplikasi, dan aksesibilitas. */
+/* Style global bergaya pixel: warna solid yang adem di mata, judul pixel, teks bacaan Nunito. */
 @import 'tailwindcss';
 
-/* Token yang dipakai Tailwind untuk warna, font, dan lapisan background aplikasi. */
 @theme {
-  --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Nunito', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Pixelify Sans', ui-monospace, 'Courier New', monospace;
 
-  --color-primary: #16d8f2;
-  --color-secondary: #027dfd;
-  --color-success: #059669eb;
-  --color-danger: #ef4444eb;
-  --color-warning: #f59e0b;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.55;
 
-  --color-app: #000000;
-  --color-sidebar: #0c121b;
-  --color-surface: #111923;
-  --color-surface-raised: #16202c;
-  --color-surface-muted: #0e151f;
-  --color-line: #263343;
-  --color-copy: #f4f7fb;
-  --color-muted: #93a4b8;
-  --color-subtle: #64748b;
+  --color-primary: #2b8a57;
+  --color-secondary: #f2d36b;
+  --color-success: #2b8a57;
+  --color-danger: #cf4a5e;
+  --color-warning: #d9a520;
+
+  --color-income: #1f7a4a;
+  --color-expense: #b23a50;
+  --color-warn: #7a5a10;
+  --color-ink: #27332b;
+
+  --color-app: #f4f0e1;
+  --color-sidebar: #dcebd9;
+  --color-surface: #fffdf7;
+  --color-surface-raised: #faf0c8;
+  --color-surface-muted: #ece7d3;
+  --color-line: #4a5a4f;
+  --color-copy: #27332b;
+  --color-muted: #4a5950;
+  --color-subtle: #5f6e64;
 }
 
 :root {
@@ -28,8 +38,8 @@
   background: var(--color-app);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  color-scheme: dark;
-  --header-height: 4.5rem;
+  color-scheme: light;
+  --pixel: 4px;
 }
 
 * {
@@ -50,7 +60,14 @@ body {
   background: var(--color-app);
 }
 
+h1,
+h2,
+h3,
 button,
+.font-display {
+  font-family: var(--font-display);
+}
+
 input,
 select,
 textarea {
@@ -67,46 +84,97 @@ input:disabled,
 select:disabled,
 textarea:disabled {
   cursor: not-allowed;
-  opacity: 0.58;
+  opacity: 0.55;
+}
+
+img {
+  image-rendering: pixelated;
 }
 
 ::selection {
-  color: #031116;
-  background: var(--color-primary);
+  color: var(--color-ink);
+  background: var(--color-secondary);
 }
 
-/* Tampilkan outline saat komponen dipilih menggunakan keyboard. */
 :focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
+  outline: 3px solid var(--color-primary);
+  outline-offset: -5px;
+}
+
+/* Sudut dibuat kotak lalu dipotong bertingkat supaya terasa pixel. */
+[class*='rounded'] {
+  border-radius: 0 !important;
+}
+
+[class*='rounded-lg'],
+[class*='rounded-xl'],
+[class*='rounded-2xl'] {
+  clip-path: polygon(
+    0 var(--pixel),
+    var(--pixel) var(--pixel),
+    var(--pixel) 0,
+    calc(100% - var(--pixel)) 0,
+    calc(100% - var(--pixel)) var(--pixel),
+    100% var(--pixel),
+    100% calc(100% - var(--pixel)),
+    calc(100% - var(--pixel)) calc(100% - var(--pixel)),
+    calc(100% - var(--pixel)) 100%,
+    var(--pixel) 100%,
+    var(--pixel) calc(100% - var(--pixel)),
+    0 calc(100% - var(--pixel))
+  );
+}
+
+.border {
+  border-width: 2px;
+}
+
+.border-b {
+  border-bottom-width: 2px;
+}
+
+.border-t {
+  border-top-width: 2px;
+}
+
+.border-r {
+  border-right-width: 2px;
+}
+
+.border-l {
+  border-left-width: 2px;
+}
+
+.pixel-btn {
+  box-shadow: inset 0 -3px 0 0 rgb(39 51 43 / 16%);
+}
+
+.pixel-btn:not(:disabled):active {
+  box-shadow: inset 0 3px 0 0 rgb(39 51 43 / 16%);
+}
+
+dialog {
+  color: var(--color-copy);
 }
 
 dialog::backdrop {
-  background: rgb(3 7 12 / 78%);
+  background: rgb(39 51 43 / 55%);
 }
 
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 14px;
+  height: 14px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--color-app);
+  background: var(--color-surface-muted);
 }
 
 ::-webkit-scrollbar-thumb {
-  border: 2px solid var(--color-app);
-  border-radius: 999px;
-  background: var(--color-line);
+  border: 2px solid var(--color-line);
+  background: var(--color-secondary);
 }
 
-@media (max-width: 767px) {
-  :root {
-    --header-height: 4rem;
-  }
-}
-
-/* Matikan animasi untuk pengguna yang mengaktifkan reduced motion. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

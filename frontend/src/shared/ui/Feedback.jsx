@@ -1,9 +1,8 @@
-// Komponen reusable untuk kondisi memuat data, gagal mengambil data, dan data kosong.
-import { AlertCircle, LoaderCircle, SearchX } from 'lucide-react';
+// Tampilan saat memuat, gagal, atau datanya kosong.
+import { CircleAlert, LoaderCircle, Inbox, RotateCw } from './PixelIcons.jsx';
 import { Button } from './Button.jsx';
-import { Card } from './Card.jsx';
 
-export function LoadingState({ label = 'Memuat data...' }) {
+export function LoadingState({ label = 'Sebentar ya...' }) {
   return (
     <div className="text-muted flex min-h-64 flex-col items-center justify-center gap-3">
       <LoaderCircle className="text-primary size-7 animate-spin" aria-hidden="true" />
@@ -14,32 +13,27 @@ export function LoadingState({ label = 'Memuat data...' }) {
 
 export function ErrorState({ message, onRetry }) {
   return (
-    <Card className="flex min-h-64 flex-col items-center justify-center gap-3 p-6 text-center">
-      <AlertCircle className="text-danger size-8" aria-hidden="true" />
+    <div className="flex min-h-64 flex-col items-center justify-center gap-3 p-6 text-center">
+      <CircleAlert className="text-danger size-8" aria-hidden="true" />
       <div>
-        <h2 className="text-copy font-semibold">Data belum dapat ditampilkan</h2>
+        <h2 className="text-copy text-lg font-semibold">Waduh, gagal dimuat</h2>
         <p className="text-muted mt-1 max-w-md text-sm">{message}</p>
       </div>
       {onRetry ? (
         <Button onClick={onRetry} variant="outline">
-          Coba lagi
+          <RotateCw className="size-4" aria-hidden="true" /> Coba lagi
         </Button>
       ) : null}
-    </Card>
+    </div>
   );
 }
 
-export function EmptyState({ title, description, action }) {
+export function EmptyState({ title, description }) {
   return (
-    <div className="flex min-h-52 flex-col items-center justify-center gap-3 px-5 py-10 text-center">
-      <span className="border-line bg-surface-muted text-muted flex size-12 items-center justify-center rounded-2xl border">
-        <SearchX className="size-6" aria-hidden="true" />
-      </span>
-      <div>
-        <h3 className="text-copy font-semibold">{title}</h3>
-        <p className="text-muted mt-1 max-w-md text-sm leading-6">{description}</p>
-      </div>
-      {action}
+    <div className="flex flex-col items-center justify-center gap-2 px-5 py-10 text-center">
+      <Inbox className="text-subtle size-9" aria-hidden="true" />
+      <h3 className="text-copy text-lg font-semibold">{title}</h3>
+      {description ? <p className="text-muted max-w-sm text-sm">{description}</p> : null}
     </div>
   );
 }

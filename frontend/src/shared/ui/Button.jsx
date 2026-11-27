@@ -1,20 +1,22 @@
-// Tombol reusable dengan pilihan warna, ukuran, dan state disabled yang konsisten.
+// Tombol reusable. Untuk tombol ikon saja, selalu isi title dan aria-label supaya fungsinya jelas.
 import { classNames } from '../lib/classNames.js';
 
 const variantClasses = {
-  primary: 'border-primary bg-primary text-[#031116] hover:bg-[#45e1f5]',
-  secondary: 'border-secondary bg-secondary text-white hover:bg-[#268ffd]',
-  success: 'border-success bg-success text-white hover:bg-[#078f68]',
-  danger: 'border-danger bg-danger text-white hover:bg-[#dc3e3e]',
-  outline: 'border-line bg-surface text-copy hover:border-primary/60 hover:bg-surface-raised',
-  ghost: 'border-transparent bg-transparent text-muted hover:bg-surface-raised hover:text-copy',
+  primary: 'border-line bg-primary text-white hover:bg-primary/90',
+  secondary: 'border-line bg-secondary text-ink hover:bg-secondary/90',
+  success: 'border-line bg-success text-white hover:bg-success/90',
+  danger: 'border-line bg-danger text-white hover:bg-danger/90',
+  outline: 'border-line bg-surface text-copy hover:bg-surface-raised',
+  ghost:
+    'border-transparent bg-transparent text-muted hover:border-line hover:bg-surface-raised hover:text-copy',
 };
 
 const sizeClasses = {
-  sm: 'min-h-9 px-3 text-xs',
+  sm: 'min-h-9 px-3 text-sm',
   md: 'min-h-10 px-4 text-sm',
-  lg: 'min-h-12 px-5 text-sm',
+  lg: 'min-h-12 px-5 text-base',
   icon: 'size-10 p-0',
+  iconSm: 'size-9 p-0',
 };
 
 export function Button({
@@ -29,7 +31,7 @@ export function Button({
     <button
       type={type}
       className={classNames(
-        'inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border font-semibold transition-colors',
+        'pixel-btn inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border font-semibold',
         variantClasses[variant],
         sizeClasses[size],
         className,
@@ -38,5 +40,14 @@ export function Button({
     >
       {children}
     </button>
+  );
+}
+
+// Tombol ikon kecil dengan tooltip; label wajib supaya bisa dipahami semua pengguna.
+export function IconButton({ label, children, size = 'iconSm', variant = 'ghost', ...props }) {
+  return (
+    <Button aria-label={label} title={label} size={size} variant={variant} {...props}>
+      {children}
+    </Button>
   );
 }

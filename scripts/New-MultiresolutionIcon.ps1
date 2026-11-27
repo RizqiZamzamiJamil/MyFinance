@@ -19,7 +19,7 @@ if ([string]::IsNullOrWhiteSpace($Source)) {
 }
 
 if ([string]::IsNullOrWhiteSpace($Destination)) {
-    $Destination = Join-Path $projectRoot 'src\RizamFinance.Desktop\Assets\RizamFinance.ico'
+    $Destination = Join-Path $projectRoot 'src\MyFinance.Desktop\Assets\MyFinance.ico'
 }
 
 $sourcePath = (Resolve-Path -LiteralPath $Source).Path

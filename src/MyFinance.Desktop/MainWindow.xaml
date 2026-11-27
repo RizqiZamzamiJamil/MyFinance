@@ -1,0 +1,46 @@
+<!-- Window WPF yang menampilkan loading screen lalu memuat UI React melalui WebView2. -->
+<Window x:Class="MyFinance.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        Title="MyFinance"
+        Width="1440"
+        Height="900"
+        MinWidth="820"
+        MinHeight="640"
+        WindowState="Maximized"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource WindowBackground}"
+        Icon="Assets/MyFinance.ico">
+    <!-- Panel ini ditampilkan sampai halaman React selesai dibuka oleh WebView. -->
+    <Grid Background="{StaticResource WindowBackground}">
+        <wv2:WebView2 x:Name="FinanceWebView" Visibility="Hidden" />
+
+        <Grid x:Name="LoadingPanel" Background="{StaticResource WindowBackground}">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Image Width="72"
+                       Height="72"
+                       Source="Assets/brand-logo.png"
+                       Stretch="Uniform" />
+                <TextBlock Margin="0,18,0,4"
+                           HorizontalAlignment="Center"
+                           Foreground="#27332B"
+                           FontFamily="Segoe UI"
+                           FontSize="21"
+                           FontWeight="SemiBold"
+                           Text="MyFinance" />
+                <TextBlock HorizontalAlignment="Center"
+                           Foreground="#5A695F"
+                           FontFamily="Segoe UI"
+                           FontSize="13"
+                           Text="Nyiapin catatan keuangan kamu..." />
+                <ProgressBar Width="180"
+                             Height="4"
+                             Margin="0,20,0,0"
+                             IsIndeterminate="True"
+                             Foreground="#2B8A57"
+                             Background="#DCEBD9" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

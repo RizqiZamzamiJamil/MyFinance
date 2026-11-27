@@ -47,7 +47,7 @@ const TransactionFormModal = lazy(() =>
 const validViews = new Set(['dashboard', 'transactions', 'categories', 'settings']);
 
 function getInitialView() {
-  const savedView = window.localStorage.getItem('rizam-finance-active-view');
+  const savedView = window.localStorage.getItem('myfinance-active-view');
   return validViews.has(savedView) ? savedView : 'dashboard';
 }
 
@@ -77,7 +77,7 @@ export default function App() {
 
   // Simpan halaman aktif agar aplikasi kembali ke halaman tersebut saat dibuka lagi.
   useEffect(() => {
-    window.localStorage.setItem('rizam-finance-active-view', activeView);
+    window.localStorage.setItem('myfinance-active-view', activeView);
   }, [activeView]);
 
   // Tutup notifikasi otomatis setelah 4,5 detik.
@@ -107,7 +107,7 @@ export default function App() {
   if (lockState.checking) {
     return (
       <main className="bg-app flex min-h-screen items-center justify-center px-4">
-        <LoadingState label="Memeriksa keamanan aplikasi..." />
+        <LoadingState label="Ngecek keamanan dulu..." />
       </main>
     );
   }
@@ -175,9 +175,8 @@ export default function App() {
         activeView={activeView}
         onViewChange={setActiveView}
         onAddTransaction={(type) => openTransaction(type)}
-        onSetBalance={() => setDialog({ kind: 'balance' })}
       >
-        <Suspense fallback={<LoadingState label="Menyiapkan halaman..." />}>{page}</Suspense>
+        <Suspense fallback={<LoadingState label="Bentar ya..." />}>{page}</Suspense>
       </AppShell>
 
       <Suspense fallback={null}>

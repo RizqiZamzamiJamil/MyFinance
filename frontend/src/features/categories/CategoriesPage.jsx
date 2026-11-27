@@ -1,17 +1,22 @@
-// Halaman untuk melihat dan mengelola jenis serta subjenis transaksi.
+// Halaman kategori dan sub-kategori transaksi.
 import { useEffect, useState } from 'react';
-import { ArrowDownLeft, ArrowUpRight, Pencil, Plus, Tags, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Trash2 } from '../../shared/ui/PixelIcons.jsx';
 import { financeApi } from '../../shared/api/financeApi.js';
 import { CategoryBadge } from '../../shared/ui/Badge.jsx';
-import { Button } from '../../shared/ui/Button.jsx';
+import { Button, IconButton } from '../../shared/ui/Button.jsx';
 import { Card } from '../../shared/ui/Card.jsx';
 import { ConfirmDialog } from '../../shared/ui/ConfirmDialog.jsx';
 import { EmptyState, ErrorState, LoadingState } from '../../shared/ui/Feedback.jsx';
 import { PageHeader } from '../../shared/ui/PageHeader.jsx';
-import { classNames } from '../../shared/lib/classNames.js';
+import { Segmented } from '../../shared/ui/Segmented.jsx';
 import { CategoryFormModal, SubcategoryFormModal } from './CategoryFormModal.jsx';
 
-// Card untuk menampilkan satu jenis transaksi beserta subjenis dan tombol pengelolaannya.
+const typeOptions = [
+  { id: 'expense', label: 'Keluar' },
+  { id: 'income', label: 'Masuk' },
+];
+
+// Satu kategori: nama, aksi ubah/hapus, dan daftar sub-kategori sebagai chip.
 function CategoryCard({
   category,
   onEdit,
@@ -20,117 +25,75 @@ function CategoryCard({
   onEditSubcategory,
   onDeleteSubcategory,
 }) {
-  const isIncome = category.type === 'income';
+  const used = category.transactionCount > 0;
   return (
-    <Card className="flex min-h-full flex-col p-4 sm:p-5">
-      <div className="flex items-start justify-between gap-3">
+    <Card className="p-4">
+      <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <CategoryBadge name={category.name} color={category.badgeColor} />
-            <span
-              className={classNames(
-                'inline-flex items-center gap-1 text-[11px] font-medium',
-                isIncome ? 'text-[#64d9ad]' : 'text-[#ff8a8a]',
-              )}
-            >
-              {isIncome ? (
-                <ArrowDownLeft className="size-3" aria-hidden="true" />
-              ) : (
-                <ArrowUpRight className="size-3" aria-hidden="true" />
-              )}
-              {isIncome ? 'Pemasukan' : 'Pengeluaran'}
-            </span>
-          </div>
-          <p className="text-muted mt-2 text-xs">
-            Dipakai pada {category.transactionCount} transaksi
-          </p>
+          <CategoryBadge name={category.name} color={category.badgeColor} />
+          <p className="text-muted mt-1 text-xs">{category.transactionCount} transaksi</p>
         </div>
-        <div className="flex items-center gap-1">
-          <Button
-            aria-label={`Ubah ${category.name}`}
-            onClick={() => onEdit(category)}
-            size="icon"
-            variant="ghost"
-          >
+        <div className="flex shrink-0">
+          <IconButton label={`Ubah ${category.name}`} onClick={() => onEdit(category)}>
             <Pencil className="size-4" aria-hidden="true" />
-          </Button>
-          <Button
-            aria-label={`Hapus ${category.name}`}
-            disabled={category.transactionCount > 0}
+          </IconButton>
+          <IconButton
+            label={used ? 'Sudah dipakai, nggak bisa dihapus' : `Hapus ${category.name}`}
+            disabled={used}
             onClick={() => onDelete(category)}
-            size="icon"
-            title={
-              category.transactionCount > 0
-                ? 'Jenis yang sudah dipakai tidak dapat dihapus'
-                : 'Hapus jenis'
-            }
-            variant="ghost"
           >
             <Trash2 className="text-danger size-4" aria-hidden="true" />
-          </Button>
+          </IconButton>
         </div>
       </div>
 
-      <div className="border-line mt-5 flex items-center justify-between gap-3 border-t pt-4">
-        <div>
-          <p className="text-copy text-xs font-semibold">Subjenis / bentuk</p>
-          <p className="text-muted mt-0.5 text-[11px]">{category.subcategories.length} pilihan</p>
-        </div>
-        <Button onClick={() => onAddSubcategory(category)} size="sm" variant="outline">
-          <Plus className="size-3.5" aria-hidden="true" /> Tambah
-        </Button>
-      </div>
-
-      {category.subcategories.length ? (
-        <div className="mt-3 grid gap-2">
-          {category.subcategories.map((subcategory) => (
-            <div
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        {category.subcategories.map((subcategory) => {
+          const subUsed = subcategory.transactionCount > 0;
+          return (
+            <span
               key={subcategory.id}
-              className="border-line bg-surface-muted flex min-h-10 items-center justify-between gap-2 rounded-xl border px-3 py-2"
+              className="border-line bg-surface-muted inline-flex min-h-8 items-center rounded-xl border pl-2.5 text-sm font-semibold"
             >
-              <div className="min-w-0">
-                <p className="text-copy truncate text-xs font-medium">{subcategory.name}</p>
-                <p className="text-muted mt-0.5 text-[10px]">
-                  {subcategory.transactionCount} transaksi
-                </p>
-              </div>
-              <div className="flex shrink-0 items-center">
-                <button
-                  type="button"
-                  className="text-muted hover:bg-surface-raised hover:text-primary flex size-8 items-center justify-center rounded-lg"
-                  aria-label={`Ubah ${subcategory.name}`}
-                  onClick={() => onEditSubcategory(category, subcategory)}
-                >
-                  <Pencil className="size-3.5" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  className="text-muted hover:bg-surface-raised hover:text-danger flex size-8 items-center justify-center rounded-lg disabled:opacity-40"
-                  aria-label={`Hapus ${subcategory.name}`}
-                  disabled={subcategory.transactionCount > 0}
-                  title={
-                    subcategory.transactionCount > 0
-                      ? 'Subjenis yang sudah dipakai tidak dapat dihapus'
-                      : 'Hapus subjenis'
-                  }
-                  onClick={() => onDeleteSubcategory(category, subcategory)}
-                >
-                  <Trash2 className="size-3.5" aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <p className="border-warning/30 bg-warning/10 mt-3 rounded-xl border p-3 text-xs leading-5 text-[#f8c65c]">
-          Belum ada subjenis. Tambahkan minimal satu agar jenis ini bisa dipakai saat mencatat
-          transaksi.
+              {subcategory.name}
+              <button
+                type="button"
+                className="text-muted hover:text-copy flex size-8 items-center justify-center"
+                aria-label={`Ubah ${subcategory.name}`}
+                title="Ubah"
+                onClick={() => onEditSubcategory(category, subcategory)}
+              >
+                <Pencil className="size-3.5" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="text-muted hover:text-danger flex size-8 items-center justify-center disabled:opacity-40"
+                aria-label={`Hapus ${subcategory.name}`}
+                title={subUsed ? 'Sudah dipakai, nggak bisa dihapus' : 'Hapus'}
+                disabled={subUsed}
+                onClick={() => onDeleteSubcategory(category, subcategory)}
+              >
+                <Trash2 className="size-3.5" aria-hidden="true" />
+              </button>
+            </span>
+          );
+        })}
+        <IconButton
+          label={`Tambah sub-kategori ${category.name}`}
+          variant="outline"
+          onClick={() => onAddSubcategory(category)}
+        >
+          <Plus className="size-4" aria-hidden="true" />
+        </IconButton>
+      </div>
+      {category.subcategories.length === 0 ? (
+        <p className="text-warn mt-2 text-xs font-semibold">
+          Tambah minimal satu sub dulu biar bisa dipakai.
         </p>
-      )}
+      ) : null}
     </Card>
   );
 }
-
 export function CategoriesPage({ revision, onChanged }) {
   const [activeType, setActiveType] = useState('expense');
   const [categories, setCategories] = useState(null);
@@ -165,7 +128,7 @@ export function CategoriesPage({ revision, onChanged }) {
     return () => controller.abort();
   }, [retryKey, revision]);
 
-  // Hapus jenis atau subjenis sesuai item yang dipilih pada dialog konfirmasi.
+  // Hapus kategori atau sub-kategori yang sudah dikonfirmasi.
   async function handleDelete() {
     setDeleting(true);
     try {
@@ -176,9 +139,7 @@ export function CategoriesPage({ revision, onChanged }) {
       }
       setConfirming(null);
       onChanged(
-        confirming.kind === 'category'
-          ? 'Jenis transaksi berhasil dihapus.'
-          : 'Subjenis transaksi berhasil dihapus.',
+        confirming.kind === 'category' ? 'Kategori udah dihapus.' : 'Sub-kategori udah dihapus.',
       );
     } catch (requestError) {
       setError(requestError.message);
@@ -188,7 +149,7 @@ export function CategoriesPage({ revision, onChanged }) {
     }
   }
 
-  // Setelah tersimpan, tutup modal dan minta halaman lain mengambil data kategori terbaru.
+  // Setelah tersimpan, tutup modal dan minta halaman lain ambil data terbaru.
   function handleSaved(message) {
     setCategoryDialog(null);
     setSubcategoryDialog(null);
@@ -198,106 +159,64 @@ export function CategoriesPage({ revision, onChanged }) {
   const visibleCategories = categories?.filter((category) => category.type === activeType) ?? [];
 
   return (
-    <section className="min-h-[calc(100svh-var(--header-height))]">
-      <div className="mx-auto grid w-full max-w-[1600px] gap-5 px-4 py-5 sm:gap-6 sm:px-6 sm:py-7 md:px-8 lg:px-12 lg:py-8 xl:px-16 2xl:px-20 2xl:py-10">
-        <PageHeader
-          eyebrow="Klasifikasi transaksi"
-          title="Jenis & subjenis transaksi"
-          description="Kelola kategori utama beserta bentuk transaksinya, seperti Transportasi → Bensin, Service, atau Tiket."
-          actions={
-            <Button onClick={() => setCategoryDialog({ category: null })} size="sm">
-              <Plus className="size-4" aria-hidden="true" /> Tambah jenis
-            </Button>
-          }
+    <section className="grid w-full gap-4 px-4 py-4 sm:px-6 lg:px-8 lg:py-6">
+      <PageHeader
+        title="Kategori"
+        actions={
+          <Button onClick={() => setCategoryDialog({ category: null })} size="sm">
+            <Plus className="size-4" aria-hidden="true" /> Baru
+          </Button>
+        }
+      />
+
+      <div>
+        <Segmented
+          label="Jenis kategori"
+          options={typeOptions}
+          value={activeType}
+          onChange={setActiveType}
         />
+      </div>
 
-        <Card className="p-2 sm:w-fit">
-          <div className="grid grid-cols-2 gap-1">
-            {[
-              { id: 'expense', label: 'Pengeluaran', icon: ArrowUpRight },
-              { id: 'income', label: 'Pemasukan', icon: ArrowDownLeft },
-            ].map((type) => {
-              const Icon = type.icon;
-              return (
-                <button
-                  key={type.id}
-                  type="button"
-                  className={classNames(
-                    'flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 text-xs font-semibold transition-colors sm:min-w-40',
-                    activeType === type.id
-                      ? type.id === 'income'
-                        ? 'bg-success/15 text-[#64d9ad]'
-                        : 'bg-danger/15 text-[#ff8a8a]'
-                      : 'text-muted hover:bg-surface-raised hover:text-copy',
-                  )}
-                  onClick={() => setActiveType(type.id)}
-                >
-                  <Icon className="size-4" aria-hidden="true" /> {type.label}
-                </button>
-              );
-            })}
-          </div>
-        </Card>
+      {loading && !categories ? <LoadingState label="Ngambil kategori..." /> : null}
+      {error && !categories ? (
+        <ErrorState
+          message={error}
+          onRetry={() => {
+            setLoading(true);
+            setRetryKey((value) => value + 1);
+          }}
+        />
+      ) : null}
 
-        {loading && !categories ? <LoadingState label="Memuat jenis transaksi..." /> : null}
-        {error && !categories ? (
-          <ErrorState
-            message={error}
-            onRetry={() => {
-              setLoading(true);
-              setRetryKey((value) => value + 1);
-            }}
-          />
-        ) : null}
-
-        {categories ? (
-          visibleCategories.length ? (
-            <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:gap-5">
-              {visibleCategories.map((category) => (
-                <CategoryCard
-                  key={category.id}
-                  category={category}
-                  onEdit={(item) => setCategoryDialog({ category: item })}
-                  onDelete={(item) => setConfirming({ kind: 'category', item })}
-                  onAddSubcategory={(item) =>
-                    setSubcategoryDialog({ category: item, subcategory: null })
-                  }
-                  onEditSubcategory={(item, subcategory) =>
-                    setSubcategoryDialog({ category: item, subcategory })
-                  }
-                  onDeleteSubcategory={(item, subcategory) =>
-                    setConfirming({ kind: 'subcategory', category: item, item: subcategory })
-                  }
-                />
-              ))}
-            </div>
-          ) : (
-            <Card>
-              <EmptyState
-                title={`Belum ada jenis ${activeType === 'income' ? 'pemasukan' : 'pengeluaran'}`}
-                description="Tambahkan jenis utama, lalu lengkapi dengan minimal satu subjenis agar dapat dipakai."
-                action={
-                  <Button onClick={() => setCategoryDialog({ category: null })} size="sm">
-                    <Plus className="size-4" aria-hidden="true" /> Tambah jenis
-                  </Button>
+      {categories ? (
+        visibleCategories.length ? (
+          <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {visibleCategories.map((category) => (
+              <CategoryCard
+                key={category.id}
+                category={category}
+                onEdit={(item) => setCategoryDialog({ category: item })}
+                onDelete={(item) => setConfirming({ kind: 'category', item })}
+                onAddSubcategory={(item) =>
+                  setSubcategoryDialog({ category: item, subcategory: null })
+                }
+                onEditSubcategory={(item, subcategory) =>
+                  setSubcategoryDialog({ category: item, subcategory })
+                }
+                onDeleteSubcategory={(item, subcategory) =>
+                  setConfirming({ kind: 'subcategory', category: item, item: subcategory })
                 }
               />
-            </Card>
-          )
-        ) : null}
-
-        <Card className="flex items-start gap-3 p-4 sm:p-5">
-          <Tags className="text-primary mt-0.5 size-5 shrink-0" aria-hidden="true" />
-          <div>
-            <h2 className="text-copy text-sm font-semibold">Struktur yang disarankan</h2>
-            <p className="text-muted mt-1 text-xs leading-5">
-              Gunakan jenis untuk kelompok besar dan subjenis untuk bentuk spesifik. Hindari nama
-              ganda agar laporan kategori tetap mudah dibaca.
-            </p>
+            ))}
           </div>
-        </Card>
-        {error && categories ? <p className="text-center text-xs text-[#ff8a8a]">{error}</p> : null}
-      </div>
+        ) : (
+          <Card>
+            <EmptyState title="Belum ada kategori" description="Tekan Baru buat bikin satu." />
+          </Card>
+        )
+      ) : null}
+      {error && categories ? <p className="text-expense text-center text-sm">{error}</p> : null}
 
       {categoryDialog ? (
         <CategoryFormModal
@@ -317,13 +236,11 @@ export function CategoriesPage({ revision, onChanged }) {
       ) : null}
       {confirming ? (
         <ConfirmDialog
-          title={
-            confirming.kind === 'category' ? 'Hapus jenis transaksi?' : 'Hapus subjenis transaksi?'
-          }
+          title={confirming.kind === 'category' ? 'Hapus kategori ini?' : 'Hapus sub-kategori ini?'}
           description={
             confirming.kind === 'category'
-              ? `Jenis “${confirming.item.name}” beserta seluruh subjenis yang belum dipakai akan dihapus.`
-              : `Subjenis “${confirming.item.name}” dari ${confirming.category.name} akan dihapus.`
+              ? `“${confirming.item.name}” dan semua sub yang belum dipakai bakal dihapus.`
+              : `“${confirming.item.name}” dari ${confirming.category.name} bakal dihapus.`
           }
           busy={deleting}
           onClose={() => setConfirming(null)}

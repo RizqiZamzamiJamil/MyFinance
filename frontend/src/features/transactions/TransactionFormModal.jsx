@@ -1,6 +1,6 @@
 // Modal untuk menambah transaksi baru atau mengubah transaksi yang sudah ada.
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowDownLeft, ArrowUpRight, Save } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, Save } from '../../shared/ui/PixelIcons.jsx';
 import { financeApi } from '../../shared/api/financeApi.js';
 import { toDateInput, toTimeInput } from '../../shared/lib/formatters.js';
 import { Button } from '../../shared/ui/Button.jsx';
@@ -111,7 +111,7 @@ export function TransactionFormModal({ initialType, transaction, onClose, onSave
       } else {
         await financeApi.createTransaction(payload);
       }
-      onSaved(transaction ? 'Transaksi berhasil diperbarui.' : 'Transaksi berhasil ditambahkan.');
+      onSaved(transaction ? 'Transaksi udah diubah.' : 'Transaksi udah disimpan.');
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -122,8 +122,7 @@ export function TransactionFormModal({ initialType, transaction, onClose, onSave
   const isIncome = form.type === 'income';
   return (
     <Modal
-      title={transaction ? 'Ubah transaksi' : 'Tambah transaksi'}
-      description="Isi nominal, jenis, subjenis, tanggal, dan keterangan. Waktu transaksi bersifat opsional."
+      title={transaction ? 'Ubah transaksi' : isIncome ? 'Uang masuk' : 'Uang keluar'}
       onClose={onClose}
       size="lg"
     >
@@ -135,44 +134,44 @@ export function TransactionFormModal({ initialType, transaction, onClose, onSave
               className={classNames(
                 'flex min-h-11 items-center justify-center gap-2 rounded-lg border text-sm font-semibold transition-colors',
                 isIncome
-                  ? 'border-success/40 bg-success/15 text-[#64d9ad]'
+                  ? 'border-success/40 bg-success/15 text-income'
                   : 'text-muted hover:text-copy border-transparent',
               )}
               onClick={() => changeType('income')}
             >
               <ArrowDownLeft className="size-4" aria-hidden="true" />
-              Pemasukan
+              Masuk
             </button>
             <button
               type="button"
               className={classNames(
                 'flex min-h-11 items-center justify-center gap-2 rounded-lg border text-sm font-semibold transition-colors',
                 !isIncome
-                  ? 'border-danger/40 bg-danger/15 text-[#ff8a8a]'
+                  ? 'border-danger/40 bg-danger/15 text-expense'
                   : 'text-muted hover:text-copy border-transparent',
               )}
               onClick={() => changeType('expense')}
             >
               <ArrowUpRight className="size-4" aria-hidden="true" />
-              Pengeluaran
+              Keluar
             </button>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
-            <Field label="Nominal" hint="Rupiah" required>
+            <Field label="Nominal" required>
               <input
                 className={controlClassName}
                 type="number"
                 inputMode="decimal"
                 min="0.01"
                 step="0.01"
-                placeholder="Contoh: 150000"
+                placeholder="150000"
                 value={form.amount}
                 onChange={(event) => updateField('amount', event.target.value)}
                 required
               />
             </Field>
-            <Field label="Tanggal transaksi" required>
+            <Field label="Tanggal" required>
               <input
                 className={controlClassName}
                 type="date"
@@ -181,7 +180,7 @@ export function TransactionFormModal({ initialType, transaction, onClose, onSave
                 required
               />
             </Field>
-            <Field label="Waktu" hint="Opsional">
+            <Field label="Jam" hint="boleh kosong">
               <input
                 className={controlClassName}
                 name="occurredTime"
@@ -193,7 +192,7 @@ export function TransactionFormModal({ initialType, transaction, onClose, onSave
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Jenis transaksi" required>
+            <Field label="Kategori" required>
               <select
                 className={controlClassName}
                 value={form.categoryId}
@@ -217,7 +216,7 @@ export function TransactionFormModal({ initialType, transaction, onClose, onSave
                 ))}
               </select>
             </Field>
-            <Field label="Subjenis / bentuk" required>
+            <Field label="Sub-kategori" required>
               <select
                 className={controlClassName}
                 value={form.subcategoryId}
@@ -234,11 +233,11 @@ export function TransactionFormModal({ initialType, transaction, onClose, onSave
             </Field>
           </div>
 
-          <Field label="Keterangan" hint={`${form.description.length}/240`} required>
+          <Field label="Catatan" hint={`${form.description.length}/240`} required>
             <textarea
               className={`${controlClassName} min-h-28 resize-y py-3`}
               maxLength={240}
-              placeholder="Contoh: Isi bensin untuk perjalanan kantor"
+              placeholder="Misal: bensin ke kantor"
               value={form.description}
               onChange={(event) => updateField('description', event.target.value)}
               required
@@ -246,29 +245,25 @@ export function TransactionFormModal({ initialType, transaction, onClose, onSave
           </Field>
 
           {availableCategories.length === 0 && !loadingCategories ? (
-            <p className="border-warning/40 bg-warning/10 rounded-xl border p-3 text-xs leading-5 text-[#f8c65c]">
-              Belum ada jenis transaksi untuk pilihan ini. Tambahkan dari menu Jenis transaksi
-              terlebih dahulu.
+            <p className="border-warning/40 bg-warning/10 text-warn rounded-xl border p-3 text-xs leading-5">
+              Belum ada kategori buat ini. Bikin dulu di menu Kategori ya.
             </p>
           ) : null}
           {error ? (
-            <p className="border-danger/40 bg-danger/10 rounded-xl border p-3 text-xs leading-5 text-[#ff8a8a]">
+            <p className="border-danger/40 bg-danger/10 text-expense rounded-xl border p-3 text-xs leading-5">
               {error}
             </p>
           ) : null}
         </div>
 
         <footer className="border-line bg-surface-muted flex justify-end gap-2 border-t px-5 py-4 sm:px-6">
-          <Button disabled={busy} onClick={onClose} variant="ghost">
-            Batal
-          </Button>
           <Button
             disabled={busy || loadingCategories || availableSubcategories.length === 0}
             type="submit"
             variant={isIncome ? 'success' : 'danger'}
           >
             <Save className="size-4" aria-hidden="true" />
-            {busy ? 'Menyimpan...' : 'Simpan transaksi'}
+            {busy ? 'Bentar...' : 'Simpan'}
           </Button>
         </footer>
       </form>

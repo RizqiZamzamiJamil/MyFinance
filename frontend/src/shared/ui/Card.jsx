@@ -1,4 +1,4 @@
-// Container card reusable untuk membungkus dan memisahkan kelompok informasi pada halaman.
+// Pembungkus kotak untuk mengelompokkan isi halaman.
 import { classNames } from '../lib/classNames.js';
 
 export function Card({ children, className, as: Component = 'div', ...props }) {

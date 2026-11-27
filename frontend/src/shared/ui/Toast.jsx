@@ -1,6 +1,6 @@
-// Notifikasi singkat setelah proses simpan, ubah, atau hapus selesai.
-import { CheckCircle2, CircleAlert, X } from 'lucide-react';
-import { Button } from './Button.jsx';
+// Notifikasi singkat setelah simpan, ubah, atau hapus.
+import { CircleAlert, CircleCheck, X } from './PixelIcons.jsx';
+import { IconButton } from './Button.jsx';
 
 export function Toast({ toast, onClose }) {
   if (!toast) {
@@ -8,18 +8,18 @@ export function Toast({ toast, onClose }) {
   }
 
   const isError = toast.type === 'error';
-  const Icon = isError ? CircleAlert : CheckCircle2;
+  const Icon = isError ? CircleAlert : CircleCheck;
   return (
     <div
-      className="border-line bg-surface-raised text-copy fixed right-4 bottom-20 z-[120] flex max-w-[calc(100%-2rem)] items-start gap-3 rounded-xl border p-4 text-sm md:right-6 md:bottom-6"
+      className="border-line bg-surface text-copy fixed top-4 left-1/2 z-[120] flex w-max max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-2 rounded-xl border py-2 pr-2 pl-4 text-sm"
       role="status"
       aria-live="polite"
     >
-      <Icon className={`mt-0.5 size-5 shrink-0 ${isError ? 'text-danger' : 'text-success'}`} />
-      <p className="min-w-0 flex-1 leading-5">{toast.message}</p>
-      <Button aria-label="Tutup notifikasi" onClick={onClose} size="icon" variant="ghost">
+      <Icon className={`size-5 shrink-0 ${isError ? 'text-danger' : 'text-success'}`} />
+      <p className="min-w-0 flex-1 font-semibold">{toast.message}</p>
+      <IconButton label="Tutup" onClick={onClose}>
         <X className="size-4" aria-hidden="true" />
-      </Button>
+      </IconButton>
     </div>
   );
 }

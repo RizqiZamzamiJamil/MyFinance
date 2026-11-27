@@ -1,0 +1,8 @@
+<Application x:Class="MyFinance.Desktop.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Warna dasar window sebelum halaman React selesai dimuat oleh WebView. -->
+    <Application.Resources>
+        <SolidColorBrush x:Key="WindowBackground" Color="#F4F0E1" />
+    </Application.Resources>
+</Application>

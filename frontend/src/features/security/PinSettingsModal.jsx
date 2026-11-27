@@ -1,6 +1,6 @@
 // Modal untuk mengaktifkan, mengganti, atau menonaktifkan PIN aplikasi.
 import { useState } from 'react';
-import { LockKeyhole, Save, ShieldOff } from 'lucide-react';
+import { LockKeyhole, Save, ShieldOff } from '../../shared/ui/PixelIcons.jsx';
 import { financeApi } from '../../shared/api/financeApi.js';
 import { Button } from '../../shared/ui/Button.jsx';
 import { controlClassName, Field } from '../../shared/ui/Field.jsx';
@@ -8,17 +8,13 @@ import { Modal } from '../../shared/ui/Modal.jsx';
 
 const modeContent = {
   enable: {
-    title: 'Aktifkan kunci PIN',
-    description: 'PIN akan diminta setiap kali aplikasi RizamFinance dibuka.',
+    title: 'Aktifkan',
   },
   change: {
-    title: 'Ubah PIN aplikasi',
-    description: 'Masukkan PIN lama sebagai konfirmasi, lalu tentukan PIN baru.',
+    title: 'Ganti PIN',
   },
   disable: {
-    title: 'Nonaktifkan kunci PIN',
-    description:
-      'Konfirmasi PIN saat ini untuk membuka aplikasi tanpa PIN pada startup berikutnya.',
+    title: 'Matikan PIN',
   },
 };
 
@@ -31,7 +27,7 @@ function PinField({ label, value, onChange, autoComplete = 'off' }) {
         inputMode="numeric"
         maxLength={6}
         onChange={(event) => onChange(event.target.value.replace(/\D/g, '').slice(0, 6))}
-        placeholder="6 digit angka"
+        placeholder="6 angka"
         type="password"
         value={value}
       />
@@ -51,12 +47,12 @@ export function PinSettingsModal({ mode, onClose, onSaved }) {
     event.preventDefault();
     const pinToValidate = mode === 'enable' ? newPin : currentPin;
     if (!/^\d{6}$/.test(pinToValidate) || (mode === 'change' && !/^\d{6}$/.test(newPin))) {
-      setError('Setiap PIN harus terdiri dari tepat 6 digit angka.');
+      setError('PIN harus 6 angka ya.');
       return;
     }
 
     if (mode !== 'disable' && newPin !== confirmPin) {
-      setError('Konfirmasi PIN baru belum sama.');
+      setError('PIN barunya belum sama.');
       return;
     }
 
@@ -80,7 +76,7 @@ export function PinSettingsModal({ mode, onClose, onSaved }) {
   }
 
   return (
-    <Modal title={content.title} description={content.description} onClose={onClose}>
+    <Modal title={content.title} onClose={onClose}>
       <form className="grid gap-4 p-5 sm:p-6" onSubmit={handleSubmit}>
         {mode !== 'enable' ? (
           <PinField
@@ -93,13 +89,13 @@ export function PinSettingsModal({ mode, onClose, onSaved }) {
         {mode !== 'disable' ? (
           <>
             <PinField label="PIN baru" value={newPin} onChange={setNewPin} />
-            <PinField label="Ulangi PIN baru" value={confirmPin} onChange={setConfirmPin} />
+            <PinField label="Ulangi PIN" value={confirmPin} onChange={setConfirmPin} />
           </>
         ) : null}
 
         {error ? (
           <p
-            className="border-danger/35 bg-danger/10 rounded-xl border p-3 text-xs text-[#ff8a8a]"
+            className="border-danger/35 bg-danger/10 text-expense rounded-xl border p-3 text-xs"
             role="alert"
           >
             {error}
@@ -107,9 +103,6 @@ export function PinSettingsModal({ mode, onClose, onSaved }) {
         ) : null}
 
         <div className="border-line mt-1 flex flex-col-reverse gap-3 border-t pt-4 sm:flex-row sm:justify-end">
-          <Button disabled={submitting} onClick={onClose} variant="ghost">
-            Batal
-          </Button>
           <Button
             disabled={submitting}
             type="submit"
@@ -123,12 +116,12 @@ export function PinSettingsModal({ mode, onClose, onSaved }) {
               <Save className="size-4" aria-hidden="true" />
             )}
             {submitting
-              ? 'Menyimpan...'
+              ? 'Bentar...'
               : mode === 'enable'
-                ? 'Aktifkan PIN'
+                ? 'Aktifkan'
                 : mode === 'change'
-                  ? 'Simpan PIN baru'
-                  : 'Nonaktifkan PIN'}
+                  ? 'Simpan'
+                  : 'Matikan'}
           </Button>
         </div>
       </form>

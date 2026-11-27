@@ -1,19 +1,19 @@
 // Berisi modal untuk menambah dan mengubah jenis maupun subjenis transaksi.
 import { useState } from 'react';
-import { Save } from 'lucide-react';
+import { Save } from '../../shared/ui/PixelIcons.jsx';
 import { financeApi } from '../../shared/api/financeApi.js';
 import { Button } from '../../shared/ui/Button.jsx';
 import { Field, controlClassName } from '../../shared/ui/Field.jsx';
 import { Modal } from '../../shared/ui/Modal.jsx';
 import { classNames } from '../../shared/lib/classNames.js';
 
-const badgeColors = ['#16d8f2', '#027dfd', '#059669', '#ef4444', '#f59e0b', '#8b5cf6'];
+const badgeColors = ['#148a47', '#d62839', '#b8860b', '#0e8f7e', '#d6336c', '#6b8e23'];
 
 export function CategoryFormModal({ initialType, category, onClose, onSaved }) {
   const [form, setForm] = useState({
     name: category?.name ?? '',
     type: category?.type ?? initialType,
-    badgeColor: category?.badgeColor ?? '#16d8f2',
+    badgeColor: category?.badgeColor ?? '#148a47',
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -42,17 +42,13 @@ export function CategoryFormModal({ initialType, category, onClose, onSaved }) {
   }
 
   return (
-    <Modal
-      title={category ? 'Ubah jenis transaksi' : 'Tambah jenis transaksi'}
-      description="Jenis adalah kategori utama seperti Transportasi, Makan, Gaji, atau Barang."
-      onClose={onClose}
-    >
+    <Modal title={category ? 'Ubah kategori' : 'Kategori baru'} onClose={onClose}>
       <form onSubmit={handleSubmit}>
         <div className="grid gap-5 p-5 sm:p-6">
           <div className="border-line bg-surface-muted grid grid-cols-2 gap-2 rounded-xl border p-1.5">
             {[
-              { id: 'income', label: 'Pemasukan' },
-              { id: 'expense', label: 'Pengeluaran' },
+              { id: 'income', label: 'Masuk' },
+              { id: 'expense', label: 'Keluar' },
             ].map((type) => (
               <button
                 key={type.id}
@@ -61,8 +57,8 @@ export function CategoryFormModal({ initialType, category, onClose, onSaved }) {
                   'min-h-10 rounded-lg border text-xs font-semibold transition-colors',
                   form.type === type.id
                     ? type.id === 'income'
-                      ? 'border-success/40 bg-success/15 text-[#64d9ad]'
-                      : 'border-danger/40 bg-danger/15 text-[#ff8a8a]'
+                      ? 'border-success/40 bg-success/15 text-income'
+                      : 'border-danger/40 bg-danger/15 text-expense'
                     : 'text-muted hover:text-copy border-transparent',
                 )}
                 disabled={typeLocked}
@@ -74,24 +70,23 @@ export function CategoryFormModal({ initialType, category, onClose, onSaved }) {
           </div>
           {typeLocked ? (
             <p className="text-muted text-xs leading-5">
-              Arah transaksi dikunci karena jenis ini sudah dipakai pada {category.transactionCount}{' '}
-              transaksi.
+              Jenisnya dikunci karena udah dipakai {category.transactionCount} transaksi.
             </p>
           ) : null}
 
-          <Field label="Nama jenis" hint={`${form.name.length}/60`} required>
+          <Field label="Nama" hint={`${form.name.length}/60`} required>
             <input
               className={controlClassName}
               type="text"
               maxLength={60}
-              placeholder="Contoh: Transportasi"
+              placeholder="Misal: Transportasi"
               value={form.name}
               onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))}
               required
             />
           </Field>
 
-          <Field label="Warna badge" hint="Warna solid">
+          <Field label="Warna">
             <div className="flex flex-wrap gap-2">
               {badgeColors.map((color) => (
                 <button
@@ -113,18 +108,15 @@ export function CategoryFormModal({ initialType, category, onClose, onSaved }) {
           </Field>
 
           {error ? (
-            <p className="border-danger/40 bg-danger/10 rounded-xl border p-3 text-xs leading-5 text-[#ff8a8a]">
+            <p className="border-danger/40 bg-danger/10 text-expense rounded-xl border p-3 text-xs leading-5">
               {error}
             </p>
           ) : null}
         </div>
         <footer className="border-line bg-surface-muted flex justify-end gap-2 border-t px-5 py-4 sm:px-6">
-          <Button disabled={busy} onClick={onClose} variant="ghost">
-            Batal
-          </Button>
           <Button disabled={busy} type="submit">
             <Save className="size-4" aria-hidden="true" />
-            {busy ? 'Menyimpan...' : 'Simpan jenis'}
+            {busy ? 'Bentar...' : 'Simpan'}
           </Button>
         </footer>
       </form>
@@ -149,11 +141,7 @@ export function SubcategoryFormModal({ category, subcategory, onClose, onSaved }
       } else {
         await financeApi.createSubcategory(category.id, { name });
       }
-      onSaved(
-        subcategory
-          ? 'Subjenis transaksi berhasil diperbarui.'
-          : 'Subjenis transaksi berhasil ditambahkan.',
-      );
+      onSaved(subcategory ? 'Sub-kategori udah diubah.' : 'Sub-kategori udah disimpan.');
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -162,19 +150,15 @@ export function SubcategoryFormModal({ category, subcategory, onClose, onSaved }
   }
 
   return (
-    <Modal
-      title={subcategory ? 'Ubah subjenis transaksi' : 'Tambah subjenis transaksi'}
-      description={`Bentuk transaksi di bawah jenis ${category.name}, misalnya Bensin, Service, atau Tiket.`}
-      onClose={onClose}
-    >
+    <Modal title={subcategory ? 'Ubah sub-kategori' : 'Sub-kategori baru'} onClose={onClose}>
       <form onSubmit={handleSubmit}>
         <div className="grid gap-5 p-5 sm:p-6">
-          <Field label="Nama subjenis / bentuk" hint={`${name.length}/60`} required>
+          <Field label="Nama" hint={`${name.length}/60`} required>
             <input
               className={controlClassName}
               type="text"
               maxLength={60}
-              placeholder="Contoh: Bensin"
+              placeholder="Misal: Bensin"
               value={name}
               onChange={(event) => setName(event.target.value)}
               required
@@ -182,18 +166,15 @@ export function SubcategoryFormModal({ category, subcategory, onClose, onSaved }
             />
           </Field>
           {error ? (
-            <p className="border-danger/40 bg-danger/10 rounded-xl border p-3 text-xs leading-5 text-[#ff8a8a]">
+            <p className="border-danger/40 bg-danger/10 text-expense rounded-xl border p-3 text-xs leading-5">
               {error}
             </p>
           ) : null}
         </div>
         <footer className="border-line bg-surface-muted flex justify-end gap-2 border-t px-5 py-4 sm:px-6">
-          <Button disabled={busy} onClick={onClose} variant="ghost">
-            Batal
-          </Button>
           <Button disabled={busy} type="submit">
             <Save className="size-4" aria-hidden="true" />
-            {busy ? 'Menyimpan...' : 'Simpan subjenis'}
+            {busy ? 'Bentar...' : 'Simpan'}
           </Button>
         </footer>
       </form>
